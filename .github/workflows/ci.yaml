@@ -7,95 +7,55 @@ on:
 
   push:
     branches:
+      - check/**
       - main
 
-  workflow_dispatch:
-
 permissions:
-  contents: write
-  packages: write
-  pull-requests: write
-
-env:
-  CI: true
-  HUSKY: 0
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  contents: read
 
 jobs:
   lint:
-    name: Lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup
-        uses: ./.github/actions/setup
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
 
-      - name: Cache ESLint
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          key: eslint-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml', 'eslint.config.*') }}
-          path: .eslintcache
-          restore-keys: eslint-${{ runner.os }}-
+      - name: Install
+        run: nci
 
-      - name: Cache Turbo
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
-          path: .turbo
-          restore-keys: |
-            turbo-${{ runner.os }}-${{ github.job }}-
-            turbo-${{ runner.os }}-
+      - name: Build
+        run: pnpm build
 
       - name: Typecheck
-        run: pnpm exec turbo run typecheck
+        run: pnpm typecheck
 
       - name: Lint
-        run: pnpm exec turbo run lint
+        run: pnpm lint:ci
 
-    timeout-minutes: 5
+    timeout-minutes: 14
 
   test:
-    name: Test
-    needs: lint
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
 
-      - name: Setup
-        uses: ./.github/actions/setup
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
 
-      - name: Cache Turbo
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
-          path: .turbo
-          restore-keys: |
-            turbo-${{ runner.os }}-${{ github.job }}-
-            turbo-${{ runner.os }}-
+      - name: Install
+        run: nci
 
-      - name: Test Scripts
-        run: pnpm run test:scripts
+      - name: Build
+        run: pnpm build
 
       - name: Test
-        run: pnpm exec turbo run test:run -- --affected-since="$BASE_REF" --coverage --coverageReporters json-summary --coverageReporters json
-        env:
-          BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before || 'main' }}
-          FORCE_COLOR: 1
-          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
-          ROBLOX_PLACE_ID: ${{ secrets.ROBLOX_PLACE_ID }}
-          ROBLOX_UNIVERSE_ID: ${{ secrets.ROBLOX_UNIVERSE_ID }}
+        run: pnpm test
 
-      - if: ${{ always() && hashFiles('coverage/coverage-summary.json') != '' }}
-        name: Coverage Report
-        uses: davelosert/vitest-coverage-report-action@8f86cfb56ed6d5613ea8cdc5259f207fbfd51ece # v2.13.1
-        with:
-          json-final-path: coverage/coverage-final.json
-          json-summary-path: coverage/coverage-summary.json
+    timeout-minutes: 14
 
-    timeout-minutes: 10
+    strategy:
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+      fail-fast: false

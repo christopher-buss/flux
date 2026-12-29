@@ -1,2 +1,2 @@
-export { createFluxJecs } from "./create-flux-jecs";
-export type { FluxJecs, FluxJecsOptions } from "./types";
+export { FluxJecs } from "./lib/flux-jecs";
+export type { FluxJecsOptions } from "./lib/flux-jecs";

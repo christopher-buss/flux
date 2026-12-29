@@ -1,51 +1,31 @@
 {
-	"name": "test",
+	"name": "flux-react-test",
 	"globIgnorePaths": ["**/package.json", "**/tsconfig.json"],
+	"emitLegacyScripts": false,
 	"tree": {
 		"$className": "DataModel",
 		"ReplicatedStorage": {
 			"$className": "ReplicatedStorage",
-			"flux-react:tests": {
-				"$path": "out-test"
-			},
 			"rbxts_include": {
-				"$path": "include",
-				"native_store_hook": {
-					"$className": "Folder",
-					"node_modules": {
-						"$className": "Folder",
-						"@rbxts": {
-							"$path": "../../node_modules/@rbxts-native.project.json",
-							"flux-react": {
-								"$path": "out"
-							}
-						},
-						"@rbxts-js": {
-							"$path": "../../node_modules/@rbxts-js-native.project.json"
-						}
-					}
-				},
+				"$path": "out-test/include",
 				"node_modules": {
 					"$className": "Folder",
 					"@flux": {
-						"$path": "node_modules/@flux"
+						"$className": "Folder",
+						"$path": "node_modules/@flux.project.json"
 					},
 					"@rbxts": {
-						"$path": "../../node_modules/@rbxts.project.json",
-						"flux": {
-							"$path": "../core/out"
-						},
-						"flux-jecs": {
-							"$path": "../jecs/out"
-						},
-						"flux-react": {
-							"$path": "out"
-						}
+						"$className": "Folder",
+						"$path": "node_modules/@rbxts.project.json"
 					},
 					"@rbxts-js": {
+						"$className": "Folder",
 						"$path": "../../node_modules/@rbxts-js.project.json"
 					}
 				}
+			},
+			"src": {
+				"$path": "out-test/src"
 			}
 		},
 		"ServerScriptService": {
@@ -56,9 +36,14 @@
 		},
 		"TestService": {
 			"$className": "TestService",
+			"test": {
+				"$path": "out-test/test"
+			}
+		},
+		"Workspace": {
+			"$className": "Workspace",
 			"$properties": {
-				"AutoRuns": false,
-				"ExecuteWithStudioRun": false
+				"SignalBehavior": "Deferred"
 			}
 		}
 	}

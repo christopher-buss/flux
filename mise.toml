@@ -1,21 +1,11 @@
 [env]
-_.path = [
-  '{{config_root}}/node_modules/.bin',
-  '{{cwd}}/node_modules/.bin',  
-]
-_.file = { path = ".env", redact = true }
-
-[settings]
-experimental = true
-
-[settings.node]
-corepack = true
+_.file = { path = ".env" }
+_.path = ['{{config_root}}/node_modules/.bin', '{{cwd}}/node_modules/.bin']
 
 [tools]
-"github:luau-lang/lute" = "1.0.0"
-"github:rojo-rbx/rojo" = "v7.7.1"
-"npm:@antfu/ni" = "latest"
-"npm:corepack" = "latest"
-hk = "1.57.0"
-node = { version = "lts", postinstall = "corepack enable" }
-pkl = "latest"
+"github:Anime-Vanguards/r-engine" = "0.33.0"
+"github:howmanyslop/sloptor" = "3.0.3"
+"github:rojo-rbx/rojo" = "7.7.0"
+"npm:@antfu/ni" = "30.6.0"
+node = "26.14.0"
+pnpm = "12.21.0"

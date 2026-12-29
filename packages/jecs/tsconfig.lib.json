@@ -1,25 +1,17 @@
 {
-	"$schema": "./node_modules/@isentinel/roblox-ts/schemas/rbxts-tsconfig.schema.json",
-	"extends": "../../tsconfig.json",
+	"extends": "../../tsconfig.lib.json",
 	"compilerOptions": {
-		"tsBuildInfoFile": "out/tsconfig.tsbuildinfo",
-		"customConditions": ["source"],
-		"declaration": true,
-		"outDir": "out"
+		"rootDir": "src"
+	},
+	"rbxts": {
+		"type": "package"
 	},
 	"references": [
 		{
+			"path": "../test-utils/tsconfig.lib.json"
+		},
+		{
 			"path": "../core/tsconfig.lib.json"
 		}
-	],
-	"include": ["src/**/*.ts", "../../types/**/*.d.ts"],
-	"exclude": [
-		"node_modules",
-		"out",
-		"**/.*/",
-		"dist",
-		"test",
-		"src/**/*.spec.ts",
-		"src/**/*.spec-d.ts"
 	]
 }

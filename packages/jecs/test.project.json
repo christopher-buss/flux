@@ -1,33 +1,27 @@
 {
-	"name": "test",
+	"name": "flux-jecs-test",
 	"globIgnorePaths": ["**/package.json", "**/tsconfig.json"],
+	"emitLegacyScripts": false,
 	"tree": {
 		"$className": "DataModel",
 		"ReplicatedStorage": {
 			"$className": "ReplicatedStorage",
-			"flux-jecs:tests": {
-				"$path": "out-test"
-			},
 			"rbxts_include": {
-				"$path": "include",
+				"$path": "out-test/include",
 				"node_modules": {
 					"$className": "Folder",
-					"@flux": {
-						"$path": "node_modules/@flux"
-					},
 					"@rbxts": {
-						"$path": "../../node_modules/@rbxts.project.json",
-						"flux": {
-							"$path": "../core/out"
-						},
-						"flux-jecs": {
-							"$path": "out"
-						}
+						"$className": "Folder",
+						"$path": "node_modules/@rbxts.project.json"
 					},
 					"@rbxts-js": {
+						"$className": "Folder",
 						"$path": "../../node_modules/@rbxts-js.project.json"
 					}
 				}
+			},
+			"src": {
+				"$path": "out-test/src"
 			}
 		},
 		"ServerScriptService": {
@@ -38,9 +32,14 @@
 		},
 		"TestService": {
 			"$className": "TestService",
+			"test": {
+				"$path": "out-test/test"
+			}
+		},
+		"Workspace": {
+			"$className": "Workspace",
 			"$properties": {
-				"AutoRuns": false,
-				"ExecuteWithStudioRun": false
+				"SignalBehavior": "Deferred"
 			}
 		}
 	}

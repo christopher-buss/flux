@@ -1,94 +1,84 @@
 {
 	"name": "@rbxts/flux-react",
 	"version": "0.1.0",
-	"description": "React wrapper for Flux input system",
+	"description": "Read flux input actions and contexts in React components.",
 	"keywords": [
-		"roblox",
 		"input",
+		"input-action-system",
 		"rbxts",
-		"react"
+		"react",
+		"roblox",
+		"roblox-ts"
 	],
-	"homepage": "https://github.com/christopher-buss/flux/",
+	"homepage": "https://github.com/christopher-buss/flux#readme",
 	"bugs": {
 		"url": "https://github.com/christopher-buss/flux/issues"
 	},
 	"repository": {
-		"url": "https://github.com/christopher-buss/flux/",
-		"type": "git"
+		"type": "git",
+		"url": "git+https://github.com/christopher-buss/flux.git",
+		"directory": "packages/react"
 	},
 	"license": "MIT",
 	"author": "Christopher Buss <christopher.buss@pm.me> (https://github.com/christopher-buss)",
 	"type": "module",
 	"imports": {
-		"#src/*": {
-			"source": [
-				"./src/*.ts",
-				"./src/*.tsx"
-			]
-		},
-		"#test/fixtures": {
-			"source": "./test/fixtures.ts"
-		},
-		"#test/native-stack": {
-			"source": "./test/native-stack/index.d.ts"
-		},
-		"#test/probes": {
-			"source": "./test/probes.tsx"
-		}
+		"#src/*": [
+			"./src/*.ts",
+			"./src/*.tsx"
+		],
+		"#test/*": [
+			"./test/*.ts",
+			"./test/*.tsx"
+		]
 	},
 	"exports": {
 		".": {
 			"source": "./src/index.ts",
-			"import": "./dist/init.luau",
-			"types": "./dist/index.d.ts"
-		}
+			"types": "./out/index.d.ts",
+			"default": "./out/init.luau"
+		},
+		"./package.json": "./package.json"
 	},
-	"main": "./dist/init.luau",
-	"types": "./dist/index.d.ts",
+	"main": "out/init.luau",
+	"types": "out/index.d.ts",
 	"files": [
-		"dist",
-		"!**/*tsconfig.tsbuildinfo"
+		"default.project.json",
+		"out/**/*.d.ts",
+		"out/**/*.luau"
 	],
 	"scripts": {
-		"build": "rbxtsc --project tsconfig.lib.json",
-		"clean": "rimraf .jest-roblox/ out/ out-test/ dist/",
-		"dev:build": "rbxtsc --build --type=game --project tsconfig.spec.json",
-		"test": "jest-roblox",
-		"typecheck": "tsgo --noEmit",
-		"typecheck:types": "tsgo --project tsconfig.typetest.json --noEmit"
+		"build": "sloptor build -p tsconfig.lib.json",
+		"test": "sloptor build -p tsconfig.spec.json && jest-roblox",
+		"typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.spec.json --noEmit && tsc -p tsconfig.spec-d.json --noEmit"
 	},
 	"devDependencies": {
 		"@flux/test-utils": "workspace:*",
-		"@isentinel/jest-roblox": "catalog:test",
-		"@isentinel/roblox-ts": "catalog:build",
-		"@isentinel/tsconfig": "catalog:tsc",
-		"@rbxts-js/dom-testing-library-lua": "catalog:test",
-		"@rbxts-js/react-testing-library-lua": "catalog:test",
-		"@rbxts/compiler-types": "catalog:types",
+		"@isentinel/jest-roblox": "0.5.2",
+		"@rbxts/compiler-types": "git+https://github.com/roblox-ts/compiler-types.git#e3804edca1f6093cc19a76263ed9f05935fa2af4",
 		"@rbxts/flux": "workspace:*",
 		"@rbxts/flux-jecs": "workspace:*",
-		"@rbxts/jecs": "catalog:peer",
-		"@rbxts/jest": "catalog:test",
-		"@rbxts/jest-extended": "catalog:test",
-		"@rbxts/jest-globals": "catalog:test",
-		"@rbxts/jest-utils": "catalog:test",
-		"@rbxts/react": "catalog:peer",
-		"@rbxts/react-roblox": "catalog:peer",
-		"@rbxts/regexp": "catalog:test",
-		"@rbxts/types": "catalog:types",
-		"@typescript/native-preview": "catalog:tsc",
-		"rimraf": "catalog:node",
-		"type-fest": "catalog:types",
-		"typescript": "catalog:tsc"
+		"@rbxts/jecs": "1.0.15",
+		"@rbxts/jest": "3.21.0-ts.1",
+		"@rbxts/jest-extended": "1.1.0",
+		"@rbxts/jest-globals": "3.21.0-ts.1",
+		"@rbxts/react": "17.3.13-ts.1",
+		"@rbxts/react-roblox": "17.3.13-ts.1",
+		"@rbxts/types": "latest"
 	},
 	"peerDependencies": {
-		"@rbxts/flux": "workspace:*",
-		"@rbxts/react": "catalog:peer",
-		"@rbxts/react-roblox": "catalog:peer"
+		"@rbxts/flux": "workspace:^",
+		"@rbxts/react": "*",
+		"@rbxts/react-roblox": "*"
 	},
-	"packageManager": "pnpm@11.25.0+sha512.5cde925b4f075f725eb71fbae18a42ffe784524789f19b61c731cb8721ec28aaee160e01a8d5af4fedb2a42cdbf300efe23db356b0d4a17b4d63e11f8ab7c956",
 	"publishConfig": {
 		"access": "public",
-		"provenance": true
+		"exports": {
+			".": {
+				"types": "./out/index.d.ts",
+				"default": "./out/init.luau"
+			},
+			"./package.json": "./package.json"
+		}
 	}
 }

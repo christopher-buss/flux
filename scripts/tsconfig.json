@@ -1,8 +1,0 @@
-{
-	"extends": "../tsconfig.node.json",
-	"compilerOptions": {
-		"allowImportingTsExtensions": true,
-		"emitDeclarationOnly": true
-	},
-	"include": ["*.ts", "hooks/*.ts"]
-}

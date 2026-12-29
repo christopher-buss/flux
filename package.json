@@ -1,63 +1,39 @@
 {
 	"name": "flux",
-	"version": "0.1.0",
 	"private": true,
-	"description": "Input Action System wrapper for Roblox",
-	"keywords": [
-		"roblox",
-		"input"
-	],
+	"description": "Typed input actions for the Roblox Input Action System.",
 	"license": "MIT",
-	"author": "Christopher Buss <christopher.buss@pm.me> (https://github.com/christopher-buss)",
 	"type": "module",
 	"scripts": {
-		"build": "turbo run build",
-		"clean": "turbo run clean && rimraf .jest-roblox/",
-		"dev:build": "rbxtsc --build tsconfig.build.json --type=game",
-		"eslint-config": "npx @eslint/config-inspector",
-		"postinstall": "node scripts/generate-rojo-node-modules.ts && node scripts/generate-native-store-hook.ts",
-		"lint": "pnpm exec isentinel-lint",
-		"test": "FORCE_COLOR=1 turbo run test:run",
-		"test:all": "FORCE_COLOR=1 turbo run test:run:all",
-		"test:run": "jest-roblox --workspace --affected-since=main",
-		"test:run:all": "jest-roblox --workspace --packages @rbxts/flux,@rbxts/flux-jecs,@rbxts/flux-react,@flux/test-utils",
-		"test:scripts": "pnpm --filter scripts test",
-		"typecheck": "tsgo --build --emitDeclarationOnly"
+		"build": "node scripts/rojo-node-modules/run.ts && pnpm -r run build",
+		"lint": "oxlint && eslint --cache",
+		"lint:ci": "oxlint --deny-warnings && eslint --max-warnings 0",
+		"test": "pnpm -r run test",
+		"typecheck": "tsc -p tsconfig.json --noEmit && pnpm -r run typecheck"
 	},
 	"devDependencies": {
-		"@eslint/config-inspector": "catalog:lint",
-		"@isentinel/eslint-config": "catalog:lint",
-		"@isentinel/hooks": "catalog:lint",
-		"@isentinel/jest-roblox": "catalog:test",
-		"@isentinel/roblox-ts": "catalog:build",
-		"@isentinel/tsconfig": "catalog:tsc",
-		"@roblox-ts/rojo-resolver": "catalog:test",
-		"@types/node": "catalog:types",
-		"@typescript/native-preview": "catalog:tsc",
-		"@vitest/eslint-plugin": "catalog:lint",
-		"better-typescript-lib": "catalog:tsc",
-		"eslint": "catalog:lint",
-		"eslint-plugin-jest": "catalog:lint",
-		"eslint-plugin-jest-extended": "catalog:lint",
-		"eslint-plugin-n": "catalog:lint",
-		"eslint-plugin-pnpm": "catalog:lint",
-		"eslint-plugin-react-hooks": "catalog:lint",
-		"eslint-plugin-react-jsx": "catalog:lint",
-		"eslint-plugin-react-naming-convention": "catalog:lint",
-		"eslint-plugin-react-x": "catalog:lint",
-		"eslint_d": "catalog:lint",
-		"file-entry-cache": "catalog:lint",
-		"get-tsconfig": "catalog:lint",
-		"jiti": "catalog:script",
-		"madge": "catalog:lint",
-		"oxlint": "catalog:lint",
-		"oxlint-tsgolint": "catalog:lint",
-		"pncat": "catalog:cli",
-		"rbxts-transformer-jest": "catalog:test",
-		"rimraf": "catalog:node",
-		"turbo": "catalog:build",
-		"type-fest": "catalog:types",
-		"typescript": "catalog:tsc"
+		"@interfere/landmines": "0.4.0",
+		"@isentinel/eslint-config": "9.3.0",
+		"@isentinel/jest-roblox": "0.5.2",
+		"@isentinel/tsconfig": "3.0.0",
+		"@types/node": "26.6.6",
+		"better-typescript-lib": "2.12.0",
+		"eslint": "10.17.0",
+		"eslint-plugin-jest": "29.16.6",
+		"eslint-plugin-jest-extended": "3.0.1",
+		"eslint-plugin-n": "18.5.0",
+		"oxlint": "1.96.0",
+		"oxlint-tsgolint": "7.0.2009",
+		"ts-plugin-sort-import-suggestions": "1.0.4",
+		"typescript": "6.0.3"
 	},
-	"packageManager": "pnpm@11.25.0+sha512.5cde925b4f075f725eb71fbae18a42ffe784524789f19b61c731cb8721ec28aaee160e01a8d5af4fedb2a42cdbf300efe23db356b0d4a17b4d63e11f8ab7c956"
+	"engines": {
+		"node": ">=26.0.0"
+	},
+	"devEngines": {
+		"packageManager": {
+			"name": "pnpm",
+			"version": "12.21.0"
+		}
+	}
 }

@@ -1,0 +1,20 @@
+{
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"tsBuildInfoFile": "${configDir}/out-tsc/tsconfig.lib.tsbuildinfo",
+		"outDir": "${configDir}/out"
+	},
+	"include": ["${configDir}/src/**/*.ts", "${configDir}/src/**/*.tsx"],
+	"exclude": [
+		"${configDir}/jest.config.ts",
+		"${configDir}/src/**/*.spec-d.ts",
+		"${configDir}/src/**/*.spec.ts",
+		"${configDir}/src/**/*.spec.tsx",
+		"${configDir}/src/**/*.story.ts",
+		"${configDir}/src/**/*.story.tsx",
+		"${configDir}/node_modules",
+		"${configDir}/out",
+		"${configDir}/out-tsc",
+		"${configDir}/**/.*/"
+	]
+}

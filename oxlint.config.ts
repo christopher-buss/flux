@@ -1,30 +1,27 @@
-import { GLOB_SRC, GLOB_TESTS } from "@isentinel/eslint-config";
+import { GLOB_SRC } from "@isentinel/eslint-config";
 import { isentinel } from "@isentinel/eslint-config/oxlint";
 
+const PACKAGE_SOURCE = [`packages/*/{src,test}/${GLOB_SRC}`];
+
 export default isentinel({
-	name: "project/options",
-	ignores: ["fixtures", "_fixtures", "**/constants-generated.ts"],
+	name: "flux",
+	antiSlop: true,
+	configDirectory: import.meta.dirname,
+	ignores: ["**/out-test/**/*", "**/out-tsc/**/*", "types/roblox/**/*"],
 	jsPlugins: false,
+	keepInEslint: ["ts/only-throw-error"],
 	options: {
 		typeAware: true,
 	},
-	react: true,
 	roblox: {
-		files: [`packages/*/*/${GLOB_SRC}`, `e2e/*/*/${GLOB_SRC}`],
-		filesTypeAware: [`packages/*/*/${GLOB_SRC}`, `e2e/*/*/${GLOB_SRC}`],
+		files: PACKAGE_SOURCE,
+		filesTypeAware: PACKAGE_SOURCE,
 	},
 	test: {
 		jest: {
 			extended: true,
-			files: [
-				...GLOB_TESTS.map((path) => `packages/*/*/src/${path}`),
-				...GLOB_TESTS.map((path) => `packages/*/*/test/${path}`),
-			],
 		},
-		vitest: {
-			extended: true,
-			files: [...GLOB_TESTS.map((path) => `scripts/${path}`)],
-		},
+		vitest: false,
 	},
 	type: "package",
 });

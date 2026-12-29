@@ -1,60 +1,61 @@
 {
 	"name": "@flux/test-utils",
-	"version": "0.1.0",
+	"version": "0.0.0",
 	"private": true,
-	"description": "Shared test utilities for Flux",
-	"keywords": [
-		"roblox",
-		"rbxts",
-		"test"
-	],
-	"author": "Christopher Buss <christopher.buss@pm.me> (https://github.com/christopher-buss)",
+	"description": "Helpers for the Jest specs of Roblox packages.",
 	"type": "module",
+	"imports": {
+		"#src/*": [
+			"./src/*.ts",
+			"./src/*.tsx"
+		],
+		"#test/*": [
+			"./test/*.ts",
+			"./test/*.tsx"
+		]
+	},
 	"exports": {
 		".": {
 			"source": "./src/index.ts",
-			"import": "./out/init.luau",
-			"types": "./src/index.ts"
+			"types": "./out/index.d.ts",
+			"default": "./out/init.luau"
 		},
-		"./dom-testing-library-lua": {
-			"source": "./src/dom-testing-library-lua/index.d.ts",
-			"import": "./out/dom-testing-library-lua/init.luau",
-			"types": "./src/dom-testing-library-lua/index.d.ts"
+		"./package.json": "./package.json",
+		"./react": {
+			"source": "./src/react.ts",
+			"types": "./out/react.d.ts",
+			"default": "./out/react.luau"
 		},
-		"./loaders/*": "./loaders/*",
-		"./out/*": "./out/*",
-		"./react-testing-library-lua": {
-			"source": "./src/react-testing-library-lua/index.d.ts",
-			"import": "./out/react-testing-library-lua/init.luau",
-			"types": "./src/react-testing-library-lua/index.d.ts"
+		"./react-setup": {
+			"source": "./src/react-setup.ts",
+			"types": "./out/react-setup.d.ts",
+			"default": "./out/react-setup.luau"
 		},
-		"./scheduler": {
-			"source": "./src/scheduler/index.d.ts",
-			"import": "./out/scheduler/init.luau",
-			"types": "./src/scheduler/index.d.ts"
+		"./type-testing": {
+			"source": "./src/type-testing.d.ts",
+			"types": "./out/type-testing.d.ts"
 		}
 	},
-	"main": "./dist/init.luau",
-	"types": "./dist/index.d.ts",
+	"main": "out/init.luau",
+	"types": "out/index.d.ts",
 	"scripts": {
-		"build": "rbxtsc --project tsconfig.lib.json",
-		"clean": "rimraf .jest-roblox/ out/ out-test/ dist/",
-		"dev:build": "rbxtsc --build --type=game --project tsconfig.spec.json",
-		"test": "jest-roblox"
+		"build": "sloptor build -p tsconfig.lib.json",
+		"typecheck": "tsc -p tsconfig.lib.json --noEmit"
+	},
+	"dependencies": {
+		"@rbxts/jest-globals": "3.21.0-ts.1",
+		"@rbxts/react-globals": "17.3.13-ts.1",
+		"expect-type": "1.4.0"
 	},
 	"devDependencies": {
-		"@isentinel/jest-roblox": "catalog:test",
-		"@isentinel/roblox-ts": "catalog:build",
-		"@isentinel/tsconfig": "catalog:tsc",
-		"@rbxts-js/dom-testing-library-lua": "catalog:test",
-		"@rbxts-js/react-testing-library-lua": "catalog:test",
-		"@rbxts-js/scheduler": "catalog:test",
-		"@rbxts/compiler-types": "catalog:types",
-		"@rbxts/jest-extended": "catalog:test",
-		"@rbxts/jest-globals": "catalog:test",
-		"@rbxts/jest-utils": "catalog:test",
-		"@rbxts/types": "catalog:types",
-		"rimraf": "catalog:node",
-		"typescript": "catalog:tsc"
+		"@isentinel/jest-roblox": "0.5.2",
+		"@rbxts-js/react-testing-library-lua": "12.3.4-ts.3",
+		"@rbxts-js/scheduler": "17.3.14-ts.2",
+		"@rbxts/compiler-types": "git+https://github.com/roblox-ts/compiler-types.git#e3804edca1f6093cc19a76263ed9f05935fa2af4",
+		"@rbxts/jest": "3.21.0-ts.1",
+		"@rbxts/jest-extended": "1.1.0",
+		"@rbxts/react": "17.3.13-ts.1",
+		"@rbxts/react-roblox": "17.3.13-ts.1",
+		"@rbxts/types": "latest"
 	}
 }

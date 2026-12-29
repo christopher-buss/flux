@@ -1,11 +1,16 @@
 {
-	"extends": "../../tsconfig.json",
+	"extends": "../../tsconfig.node.json",
 	"compilerOptions": {
-		"tsBuildInfoFile": "./out/.tsbuildinfo"
+		"rootDir": "../..",
+		"emitDeclarationOnly": true,
+		"outDir": "./out-tsc/config"
 	},
 	"references": [
 		{
 			"path": "../test-utils"
+		},
+		{
+			"path": "../jecs"
 		},
 		{
 			"path": "../core"
@@ -17,7 +22,8 @@
 			"path": "./tsconfig.spec.json"
 		},
 		{
-			"path": "./tsconfig.typetest.json"
+			"path": "./tsconfig.spec-d.json"
 		}
-	]
+	],
+	"include": ["jest.config.ts"]
 }

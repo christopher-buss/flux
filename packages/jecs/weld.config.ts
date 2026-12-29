@@ -1,7 +1,0 @@
-export default {
-	declaration: true,
-	entry: "out/init.luau",
-	external: ["@rbxts/flux"],
-	output: "dist/init.luau",
-	project: "default.project.json",
-};

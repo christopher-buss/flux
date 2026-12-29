@@ -1,14 +1,34 @@
 {
-	"extends": ["@isentinel/tsconfig/typescript", "./tsconfig.json"],
+	"extends": "@isentinel/tsconfig/typescript",
 	"compilerOptions": {
-		"tsBuildInfoFile": "${configDir}/tsconfig.node.tsbuildinfo",
-		"lib": ["esnext"],
-		"noLib": false,
+		"composite": true,
+		"target": "es2025",
+		"lib": ["es2025", "esnext"],
 		"libReplacement": true,
-		"rootDir": "${configDir}",
-		"typeRoots": ["./node_modules/@types"],
-		"types": ["node"]
+		"customConditions": ["source"],
+		"paths": {
+			"$workspace/*": ["./*"]
+		},
+		"typeRoots": [
+			"./types",
+			"./node_modules/@types",
+			"${configDir}/node_modules/@types",
+			"${configDir}/../node_modules/@types",
+			"${configDir}/../../node_modules/@types"
+		],
+		"types": ["node", "tools"],
+		"declarationMap": true,
+		"noEmit": false,
+		"outDir": "${configDir}/out-tsc/",
+		"isolatedDeclarations": false,
+		"strictBuiltinIteratorReturn": true
 	},
-	"include": ["**/*.config.ts", "jest.shared.ts"],
-	"exclude": ["node_modules", "types"]
+	"include": ["${configDir}/**/*/*.*", "*.config.ts", "**/*.config.ts", "*.shared.ts"],
+	"exclude": [
+		"${configDir}/node_modules",
+		"${configDir}/**/.*/",
+		"${configDir}/dist",
+		"${configDir}/out-tsc",
+		"${configDir}/coverage"
+	]
 }

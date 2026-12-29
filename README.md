@@ -1,43 +1,51 @@
-<h3 align="center">
-    <br />
-    Flux
-</h3>
+<h1 align="center">Flux</h1>
 
-<p align="center">
-    Input Action System for Roblox
-</p>
+<div align="center">
 
-<p align="center">
-    <a href="https://github.com/christopher-buss/flux/blob/main/LICENSE"><img src="https://img.shields.io/github/license/christopher-buss/flux" alt="License" /></a>
-</p>
+[![CI](https://github.com/christopher-buss/flux/actions/workflows/ci.yaml/badge.svg)](https://github.com/christopher-buss/flux/actions/workflows/ci.yaml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
----
+</div>
 
-Flux is a wrapper around Roblox's Input Action system. You can define actions
-with typed values, bind them to physical inputs through contexts, and optionally
-attach triggers and modifiers to control when and how they fire.
+Flux is a set of packages used to define typed input actions for Roblox and read
+them each frame. It is built on the Roblox
+[Input Action System](https://create.roblox.com/docs/input/input-action-system).
 
-## Quick Start
+## Packages
+
+| Package                                | Use                                                               |
+| -------------------------------------- | ----------------------------------------------------------------- |
+| [`@rbxts/flux`](packages/core/)        | Actions, contexts, triggers, modifiers, rebinds and the core      |
+| [`@rbxts/flux-jecs`](packages/jecs/)   | The input of an entity as a component of a Jecs world             |
+| [`@rbxts/flux-react`](packages/react/) | Hooks and a provider that read actions and contexts in components |
+
+## Install
+
+```bash
+npm install @rbxts/flux
+```
+
+The packages need roblox-ts 3 or later. `@rbxts/flux-jecs` and
+`@rbxts/flux-react` also need the packages that their README names.
+
+## Quick start
 
 ```ts
 import {
 	bool,
-	createCore,
 	deadZone,
 	defineActions,
 	defineContexts,
 	direction2d,
+	FluxCore,
 	hold,
 	implicit,
-	position2d,
 } from "@rbxts/flux";
+import { Players, RunService } from "@rbxts/services";
 
 const actions = defineActions({
-	aim: position2d(),
 	heavyAttack: bool({
-		triggers: [
-			implicit(hold({ attempting: 0.2, oneShot: true, threshold: 0.5 })),
-		],
+		triggers: [implicit(hold({ attempting: 0.2, oneShot: true, threshold: 0.5 }))],
 	}),
 	jump: bool(),
 	move: direction2d({ modifiers: [deadZone(0.1)] }),
@@ -46,35 +54,34 @@ const actions = defineActions({
 const contexts = defineContexts({
 	gameplay: {
 		bindings: {
-			aim: [Enum.UserInputType.MouseMovement, Enum.UserInputType.Touch],
 			heavyAttack: [Enum.KeyCode.F, Enum.KeyCode.ButtonR2],
 			jump: [Enum.KeyCode.Space, Enum.KeyCode.ButtonA],
 			move: [
-				Enum.KeyCode.W,
-				Enum.KeyCode.A,
-				Enum.KeyCode.S,
-				Enum.KeyCode.D,
 				Enum.KeyCode.Thumbstick1,
+				{
+					down: Enum.KeyCode.S,
+					left: Enum.KeyCode.A,
+					right: Enum.KeyCode.D,
+					up: Enum.KeyCode.W,
+				},
 			],
 		},
-		priority: 0,
 	},
 });
 
-const core = createCore({ actions, contexts });
-const handle = core.register(Players.LocalPlayer, "gameplay");
+const core = new FluxCore({ actions, contexts });
+const handle = core.register({ contexts: ["gameplay"], parent: Players.LocalPlayer });
+const input = core.getState(handle);
 
-function update(deltaTime: number): void {
+RunService.PreSimulation.Connect((deltaTime) => {
 	core.update(deltaTime);
-	const state = core.getState(handle);
 
-	if (state.justPressed("jump")) {
-		// handle jump
+	if (input.justPressed("jump")) {
+		print("jump");
 	}
 
-	const move = state.direction2d("move"); // Vector2
-	const aim = state.position2d("aim"); // Vector2
-}
+	print(input.direction2d("move"));
+});
 ```
 
 <details>
@@ -84,7 +91,6 @@ function update(deltaTime: number): void {
 local Flux = require(path.to.flux)
 
 local actions = Flux.defineActions({
-	aim = Flux.position2d(),
 	heavyAttack = Flux.bool({
 		triggers = { Flux.implicit(Flux.hold({ attempting = 0.2, oneShot = true, threshold = 0.5 })) },
 	}),
@@ -95,80 +101,48 @@ local actions = Flux.defineActions({
 local contexts = Flux.defineContexts({
 	gameplay = {
 		bindings = {
-			aim = { Enum.UserInputType.MouseMovement, Enum.UserInputType.Touch },
 			heavyAttack = { Enum.KeyCode.F, Enum.KeyCode.ButtonR2 },
 			jump = { Enum.KeyCode.Space, Enum.KeyCode.ButtonA },
-			move = { Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode.D, Enum.KeyCode.Thumbstick1 },
+			move = {
+				Enum.KeyCode.Thumbstick1,
+				{
+					down = Enum.KeyCode.S,
+					left = Enum.KeyCode.A,
+					right = Enum.KeyCode.D,
+					up = Enum.KeyCode.W,
+				},
+			},
 		},
-		priority = 0,
 	},
 })
 
-local core = Flux.createCore({ actions = actions, contexts = contexts })
-local handle = core.register(Players.LocalPlayer, "gameplay")
+local core = Flux.FluxCore.new({ actions = actions, contexts = contexts })
+local handle = core:register({ contexts = { "gameplay" }, parent = Players.LocalPlayer })
+local input = core:getState(handle)
 
-local function update(deltaTime: number)
+RunService.PreSimulation:Connect(function(deltaTime)
 	core:update(deltaTime)
-	local state = core:getState(handle)
 
-	if state:justPressed("jump") then
-		-- handle jump
+	if input:justPressed("jump") then
+		print("jump")
 	end
 
-	local move = state:direction2d("move") -- Vector2
-	local aim = state:position2d("aim") -- Vector2
-end
+	print(input:direction2d("move"))
+end)
 ```
 
 </details>
 
-## Installation
+## Read more
 
-Flux is in active development and not yet published to npm or Wally. You can try
-it by cloning the repo.
+- The README of each package, in the table above.
+- The [glossary](GLOSSARY.md) holds the terms.
+- The [decisions](docs/adr) hold the reasons for the rules.
 
-## Packages
+## Contribute
 
-| Package                      | Description                                                                        |
-| ---------------------------- | ---------------------------------------------------------------------------------- |
-| [flux](packages/core)        | Core input system — actions, contexts, triggers, modifiers                         |
-| [flux-jecs](packages/jecs)   | JECS integration — maps entities to input handles. Requires `flux` as a dependency |
-| [flux-react](packages/react) | React wrapper — Provider, hooks for actions, contexts, and bindings                |
-
-The core has no framework dependencies. Integration packages like flux-jecs
-connect it to whatever you're using.
-
-flux-react requires a concurrent root — mount with `ReactRoblox.createRoot`, not
-`createLegacyRoot`.
-
-## Documentation
-
-Docs are in progress. These cover the current design:
-
-- [Core API Proposal](docs/core-api-proposal.md) — API design and usage patterns
-- [PRD](docs/PRD-flux-core.md) — Requirements and user stories
-- [ADR 0007](docs/adr/0007-native-store-hook-on-a-concurrent-root.md) — why
-  flux-react needs a concurrent root
-
-## Contributing
-
-Flux is early. If you run into issues or have ideas, open an issue or start a
-discussion.
-
-Git hooks come from [hk](https://hk.jdx.dev), installed once for each machine.
-Run this from inside the clone: hk reads `hk.pkl` to decide which events to
-register.
-
-```bash
-hk install --global --mise
-```
-
-That writes `pre-commit`, `commit-msg` and `post-merge` into `~/.gitconfig`. Git
-2.54 or newer reads them for every repository and every worktree; older Git
-rejects the command, and `hk install --mise` is the per-clone fallback.
-
-A later `hk install --global` in a different hk project replaces the whole set
-with that project's events. A repository with no `hk.pkl` is a silent no-op.
+[Open an issue](https://github.com/christopher-buss/flux/issues) for a problem
+or an idea. See [CONTRIBUTING.md](CONTRIBUTING.md) to work on the code.
 
 ## License
 

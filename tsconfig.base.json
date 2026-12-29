@@ -1,0 +1,37 @@
+{
+	"extends": "@isentinel/tsconfig/roblox",
+	"compilerOptions": {
+		"composite": true,
+		"typeRoots": [
+			"${configDir}/node_modules/@rbxts",
+			"./types",
+			"${configDir}/node_modules/@flux"
+		],
+		"types": ["compiler-types", "types", "roblox"],
+		"declaration": true,
+		"declarationMap": true,
+		"downlevelIteration": null,
+		"outDir": "${configDir}/out-tsc/test",
+		"isolatedDeclarations": true,
+		"plugins": [
+			{
+				"name": "ts-plugin-sort-import-suggestions",
+				"moveDownPatterns": ["@rbxts"]
+			}
+		]
+	},
+	"include": [
+		"${configDir}/src/**/*.spec.ts",
+		"${configDir}/src/**/*.spec.tsx",
+		"${configDir}/src/**/*.story.ts",
+		"${configDir}/src/**/*.story.tsx"
+	],
+	"exclude": [
+		"${configDir}/*.config.ts",
+		"${configDir}/node_modules",
+		"${configDir}/reference/**",
+		"${configDir}/out",
+		"${configDir}/**/.*/",
+		"./scripts/**"
+	]
+}

@@ -1,47 +1,47 @@
-import isentinel, { GLOB_MARKDOWN_CODE, GLOB_SRC, GLOB_TESTS } from "@isentinel/eslint-config";
+import { GLOB_SRC, isentinel } from "@isentinel/eslint-config";
 
-const RBXTS_JECS = "@rbxts/jecs";
+const PACKAGE_SOURCE = [`packages/*/{src,test}/${GLOB_SRC}`];
 
 export default isentinel(
 	{
-		name: "flux/root",
-		ignores: ["flux"],
+		name: "flux",
+		antiSlop: true,
+		ignores: ["**/out-test/**/*", "**/out-tsc/**/*", "types/roblox/**/*"],
+		jsdoc: false,
+		keepInEslint: ["ts/only-throw-error"],
+		namedConfigs: true,
 		naming: {
 			selectors: [
-				// jecs entities conventionally use PascalCase
 				{
 					format: ["strictCamelCase", "StrictPascalCase"],
-					selector: ["typeProperty", "variable"],
-					types: [
-						{ name: "Entity", from: RBXTS_JECS },
-						{ name: "Pair", from: RBXTS_JECS },
-						{ name: "Tag", from: RBXTS_JECS },
-					],
+					leadingUnderscore: "allowSingleOrDouble",
+					selector: ["classProperty", "typeProperty", "variable"],
+					types: ["Entity", "Pair", "Tag"].map((name) => ({ name, from: "@rbxts/jecs" })),
+				},
+				{
+					format: ["strictCamelCase", "StrictPascalCase"],
+					selector: "classProperty",
+					types: ["Element", "ReactNode"].map((name) => {
+						return { returns: { name, from: "@rbxts/react" } };
+					}),
 				},
 			],
 		},
 		oxlint: "native",
-		react: {
-			overrides: {
-				"react/immutability": "off",
-			},
-		},
+		pnpm: false,
 		roblox: {
-			files: [`packages/*/*/${GLOB_SRC}`],
-			filesTypeAware: [`packages/*/*/${GLOB_SRC}`],
+			files: PACKAGE_SOURCE,
+			filesTypeAware: PACKAGE_SOURCE,
 		},
+		rules: {
+			"small-rules/starts-with-verb": "off",
+		},
+		spellCheck: false,
 		test: {
 			jest: {
 				extended: true,
-				files: [
-					...GLOB_TESTS.map((path) => `packages/*/*/src/${path}`),
-					...GLOB_TESTS.map((path) => `packages/*/*/test/${path}`),
-				],
 			},
-			vitest: {
-				extended: false,
-				files: [...GLOB_TESTS.map((path) => `scripts/${path}`)],
-			},
+			vitest: false,
 		},
 		type: "package",
 		typescript: {
@@ -51,44 +51,10 @@ export default isentinel(
 		},
 	},
 	{
-		name: "project/jsdoc",
-		files: [GLOB_SRC],
-		ignores: [GLOB_MARKDOWN_CODE],
+		name: "project/workspace-file",
+		files: ["pnpm-workspace.yaml"],
 		rules: {
-			"jsdoc/require-jsdoc": [
-				"warn",
-				{
-					contexts: [
-						"TSInterfaceDeclaration",
-						"TSTypeAliasDeclaration",
-						"TSEnumDeclaration",
-						"TSMethodSignature",
-						"TSPropertySignature",
-					],
-					publicOnly: { ancestorsOnly: true },
-					require: {
-						ArrowFunctionExpression: true,
-						ClassDeclaration: true,
-						FunctionDeclaration: true,
-						FunctionExpression: true,
-						MethodDefinition: true,
-					},
-				},
-			],
-		},
-	},
-	{
-		name: "project/markdown",
-		files: [GLOB_MARKDOWN_CODE],
-		rules: {
-			"ts/no-unused-private-class-members": "off",
-		},
-	},
-	{
-		name: "project/type-tests",
-		files: ["**/*.spec-d.ts"],
-		rules: {
-			"flawless/max-lines-per-function": "off",
+			"yaml/sort-keys": "off",
 		},
 	},
 );

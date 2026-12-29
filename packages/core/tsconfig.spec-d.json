@@ -1,0 +1,17 @@
+{
+	"extends": "./tsconfig.spec.json",
+	"compilerOptions": {
+		"tsBuildInfoFile": "out-tsc/tsconfig.spec-d.tsbuildinfo",
+		"customConditions": ["source"],
+		"outDir": "out-tsc/spec-d"
+	},
+	"exclude": [
+		"node_modules",
+		"out",
+		"out-test",
+		"out-tsc",
+		"**/.*/",
+		"**/*.spec.ts",
+		"**/*.spec.tsx"
+	]
+}

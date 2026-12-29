@@ -1,9 +1,0 @@
-{
-	"$schema": "./node_modules/@isentinel/roblox-ts/schemas/rbxts-tsconfig.schema.json",
-	"extends": "../../tsconfig.json",
-	"compilerOptions": {
-		"noEmit": true
-	},
-	"include": ["src/**/*", "../../types/**/*.d.ts"],
-	"exclude": ["node_modules", "out", "**/.*/", "dist", "test"]
-}

@@ -1,15 +1,16 @@
+import { describe, expect, it } from "@rbxts/jest-globals";
+
 import {
 	bool,
-	createCore,
 	defineActions,
 	defineContexts,
 	direction1d,
 	direction2d,
+	FluxCore,
 	hold,
 	implicit,
 	scale,
-} from "@rbxts/flux";
-import { describe, expect, it } from "@rbxts/jest-globals";
+} from "#src/index";
 
 const FRAME_TIME = 0.016;
 
@@ -32,10 +33,10 @@ describe("core lifecycle", () => {
 			},
 		});
 
-		const core = createCore({ actions, contexts });
-		const handle = core.register(new Instance("Folder"), "gameplay");
+		const core = new FluxCore({ actions, contexts });
+		const handle = core.register({ contexts: ["gameplay"], parent: new Instance("Folder") });
 
-		core.simulateAction(handle, "jump", true);
+		core.simulateAction(handle, { action: "jump", state: true });
 		core.update(FRAME_TIME);
 
 		const state = core.getState(handle);
@@ -63,16 +64,19 @@ describe("core lifecycle", () => {
 			},
 		});
 
-		const core = createCore({ actions, contexts });
-		const handle = core.register(new Instance("Folder"), "gameplay", "menu");
+		const core = new FluxCore({ actions, contexts });
+		const handle = core.register({
+			contexts: ["gameplay", "menu"],
+			parent: new Instance("Folder"),
+		});
 
-		core.simulateAction(handle, "jump", true);
+		core.simulateAction(handle, { action: "jump", state: true });
 		core.update(FRAME_TIME);
 
 		expect(core.getState(handle).pressed("jump")).toBeTrue();
 
 		core.removeContext(handle, "gameplay");
-		core.simulateAction(handle, "jump", true);
+		core.simulateAction(handle, { action: "jump", state: true });
 		core.update(FRAME_TIME);
 
 		expect(core.getState(handle).pressed("jump")).toBeFalse();
@@ -98,15 +102,18 @@ describe("core lifecycle", () => {
 			},
 		});
 
-		const core = createCore({ actions, contexts });
-		const handle = core.register(new Instance("Folder"), "gameplay", "ui");
+		const core = new FluxCore({ actions, contexts });
+		const handle = core.register({
+			contexts: ["gameplay", "ui"],
+			parent: new Instance("Folder"),
+		});
 
-		core.simulateAction(handle, "jump", true);
+		core.simulateAction(handle, { action: "jump", state: true });
 		core.update(FRAME_TIME);
 
 		expect(core.getState(handle).pressed("jump")).toBeFalse();
 
-		core.simulateAction(handle, "confirm", true);
+		core.simulateAction(handle, { action: "confirm", state: true });
 		core.update(FRAME_TIME);
 
 		expect(core.getState(handle).pressed("confirm")).toBeTrue();
@@ -126,11 +133,11 @@ describe("core lifecycle", () => {
 			},
 		});
 
-		const core = createCore({ actions, contexts });
-		const handle1 = core.register(new Instance("Folder"), "gameplay");
-		const handle2 = core.register(new Instance("Folder"), "gameplay");
+		const core = new FluxCore({ actions, contexts });
+		const handle1 = core.register({ contexts: ["gameplay"], parent: new Instance("Folder") });
+		const handle2 = core.register({ contexts: ["gameplay"], parent: new Instance("Folder") });
 
-		core.simulateAction(handle1, "jump", true);
+		core.simulateAction(handle1, { action: "jump", state: true });
 		core.update(FRAME_TIME);
 
 		expect(core.getState(handle1).pressed("jump")).toBeTrue();
@@ -151,10 +158,10 @@ describe("core lifecycle", () => {
 			},
 		});
 
-		const core = createCore({ actions, contexts });
-		const handle = core.register(new Instance("Folder"), "gameplay");
+		const core = new FluxCore({ actions, contexts });
+		const handle = core.register({ contexts: ["gameplay"], parent: new Instance("Folder") });
 
-		core.simulateAction(handle, "throttle", 0.5);
+		core.simulateAction(handle, { action: "throttle", state: 0.5 });
 		core.update(FRAME_TIME);
 
 		expect(core.getState(handle).axis1d("throttle")).toBeCloseTo(1);
@@ -176,10 +183,10 @@ describe("core lifecycle", () => {
 			},
 		});
 
-		const core = createCore({ actions, contexts });
-		const handle = core.register(new Instance("Folder"), "gameplay");
+		const core = new FluxCore({ actions, contexts });
+		const handle = core.register({ contexts: ["gameplay"], parent: new Instance("Folder") });
 
-		core.simulateAction(handle, "fire", true);
+		core.simulateAction(handle, { action: "fire", state: true });
 		core.update(0.1);
 
 		const earlyState = core.getState(handle);
@@ -187,7 +194,7 @@ describe("core lifecycle", () => {
 		expect(earlyState.triggered("fire")).toBeFalse();
 		expect(earlyState.ongoing("fire")).toBeTrue();
 
-		core.simulateAction(handle, "fire", true);
+		core.simulateAction(handle, { action: "fire", state: true });
 		core.update(0.5);
 
 		expect(core.getState(handle).triggered("fire")).toBeTrue();

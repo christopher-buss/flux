@@ -1,129 +1,66 @@
 import { describe, expect, it } from "@rbxts/jest-globals";
-import { fromAny, fromPartial } from "@rbxts/jest-utils";
 
-import type { PipelineOptions } from "#src/core/pipeline";
-import { processPipeline } from "#src/core/pipeline";
-import type { ModifierContext } from "#src/modifiers";
-import { deadZone, negate, scale } from "#src/modifiers";
-import { hold, implicit, instantiateTriggers } from "#src/triggers";
-import type { InputHandle } from "../types/core";
+import {
+	deadZone,
+	defineActions,
+	defineContexts,
+	direction1d,
+	FluxCore,
+	hold,
+	implicit,
+	negate,
+	scale,
+} from "#src/index";
 
-const modifierContext = {
-	deltaTime: 0.016,
-	handle: fromPartial<InputHandle>(fromAny(1)),
-} satisfies ModifierContext;
-
-describe("pipeline integration: deadZone + hold trigger", () => {
-	it("should not trigger hold when input is below dead zone threshold", () => {
-		expect.assertions(1);
-
-		const options: PipelineOptions = {
-			actionConfig: {
-				modifiers: [deadZone(0.2)],
-				type: "Direction1D",
-			},
-			deltaTime: 0.016,
-			duration: 0,
-			modifierContext,
-			rawValue: 0.1,
-			triggerInstances: instantiateTriggers([
-				implicit(hold({ attempting: 0.1, threshold: 0.5 })),
-			]),
-		};
-
-		const result = processPipeline(options);
-
-		expect(result.triggerState).toBe("none");
-	});
-
-	it("should trigger hold when input exceeds dead zone and duration exceeds threshold", () => {
-		expect.assertions(1);
-
-		const options = {
-			actionConfig: {
-				modifiers: [deadZone(0.2)],
-				type: "Direction1D",
-			},
-			deltaTime: 0.016,
-			duration: 0.6,
-			modifierContext,
-			rawValue: 0.6,
-			triggerInstances: instantiateTriggers([
-				implicit(hold({ attempting: 0, threshold: 0.5 })),
-			]),
-		} satisfies PipelineOptions;
-
-		const result = processPipeline(options);
-
-		expect(result.triggerState).toBe("triggered");
-	});
+const actions = defineActions({
+	brake: direction1d({ modifiers: [negate()] }),
+	throttle: direction1d({
+		modifiers: [deadZone(0.2)],
+		triggers: [implicit(hold({ attempting: 0.1, threshold: 0.5 }))],
+	}),
+	zoom: direction1d({
+		modifiers: [scale(2)],
+		triggers: [implicit(hold({ attempting: 0, threshold: 0 }))],
+	}),
 });
 
-describe("pipeline integration: scale + implicit trigger", () => {
-	it("should trigger when scaled magnitude exceeds zero", () => {
-		expect.assertions(1);
-
-		const options = {
-			actionConfig: {
-				modifiers: [scale(2)],
-				type: "Direction1D",
-			},
-			deltaTime: 0.016,
-			duration: 0,
-			modifierContext,
-			rawValue: 0.5,
-			triggerInstances: instantiateTriggers([
-				implicit(hold({ attempting: 0, threshold: 0 })),
-			]),
-		} satisfies PipelineOptions;
-
-		const result = processPipeline(options);
-
-		expect(result.triggerState).toBe("triggered");
-	});
-
-	it("should not trigger when scaled magnitude is zero", () => {
-		expect.assertions(1);
-
-		const options = {
-			actionConfig: {
-				modifiers: [scale(2)],
-				type: "Direction1D",
-			},
-			deltaTime: 0.016,
-			duration: 0,
-			modifierContext,
-			rawValue: 0,
-			triggerInstances: instantiateTriggers([
-				implicit(hold({ attempting: 0, threshold: 0 })),
-			]),
-		} satisfies PipelineOptions;
-
-		const result = processPipeline(options);
-
-		expect(result.triggerState).toBe("none");
-	});
+const contexts = defineContexts({
+	vehicle: {
+		bindings: {
+			brake: [Enum.KeyCode.ButtonL2],
+			throttle: [Enum.KeyCode.ButtonR2],
+			zoom: [Enum.KeyCode.Thumbstick2],
+		},
+	},
 });
 
-describe("pipeline integration: negate modifier preserves trigger behavior", () => {
-	it("should negate the value while still triggering on nonzero magnitude", () => {
+function readAfterUpdate(action: keyof typeof actions, value: number) {
+	const core = new FluxCore({ actions, contexts });
+	const handle = core.register({ contexts: ["vehicle"], parent: new Instance("Folder") });
+	core.simulateAction(handle, { action, state: value });
+	core.update(0.6);
+	const state = core.getState(handle);
+	return { isTriggered: state.triggered(action), value: state.axis1d(action) };
+}
+
+describe("the modifiers and triggers of an action", () => {
+	it("should hold only an input above the dead zone", () => {
 		expect.assertions(2);
 
-		const options = {
-			actionConfig: {
-				modifiers: [negate()],
-				type: "Direction1D",
-			},
-			deltaTime: 0.016,
-			duration: 0,
-			modifierContext,
-			rawValue: 0.5,
-			triggerInstances: instantiateTriggers([]),
-		} satisfies PipelineOptions;
+		expect(readAfterUpdate("throttle", 0.1).isTriggered).toBeFalse();
+		expect(readAfterUpdate("throttle", 0.6).isTriggered).toBeTrue();
+	});
 
-		const result = processPipeline(options);
+	it("should give the scaled value to the trigger", () => {
+		expect.assertions(2);
 
-		expect(result.value).toBe(-0.5);
-		expect(result.triggerState).toBe("triggered");
+		expect(readAfterUpdate("zoom", 0.5)).toStrictEqual({ isTriggered: true, value: 1 });
+		expect(readAfterUpdate("zoom", 0)).toStrictEqual({ isTriggered: false, value: 0 });
+	});
+
+	it("should trigger an input that a modifier negates", () => {
+		expect.assertions(1);
+
+		expect(readAfterUpdate("brake", 0.5)).toStrictEqual({ isTriggered: true, value: -0.5 });
 	});
 });

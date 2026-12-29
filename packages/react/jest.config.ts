@@ -1,18 +1,8 @@
 import { defineConfig } from "@isentinel/jest-roblox";
 
 export default defineConfig({
-	extends: "../../jest.shared.ts",
+	extends: "../../jest.package.config.ts",
 	test: {
-		projects: [
-			{
-				test: {
-					displayName: { name: "react", color: "blue" },
-					include: ["src/**/*.spec.ts", "src/**/*.spec.tsx"],
-					mockDataModel: true,
-					outDir: "out-test",
-				},
-			},
-		],
-		setupFiles: ["@flux/test-utils/loaders/react-setup"],
+		setupFiles: ["@flux/test-utils/react-setup"],
 	},
 });
