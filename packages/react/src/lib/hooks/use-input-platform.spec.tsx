@@ -8,8 +8,6 @@ import React from "@rbxts/react";
 import { makeRenderCounter } from "#test/helpers/probes";
 import { useInputPlatform } from "./use-input-platform";
 
-_G.__DEV__ = true;
-
 function renderOnKeyboard() {
 	setInputPlatformOverride("keyboard");
 	afterThis(() => {

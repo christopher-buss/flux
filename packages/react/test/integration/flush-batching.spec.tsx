@@ -8,8 +8,6 @@ import type { TestActions, TestContexts } from "#test/helpers/input";
 import { FRAME_TIME, TEST_ACTIONS, TEST_CONTEXTS } from "#test/helpers/input";
 import { createConcurrentRoot, makeLog } from "#test/helpers/probes";
 
-_G.__DEV__ = true;
-
 interface Committed {
 	jumping?: boolean;
 }

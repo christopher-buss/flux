@@ -10,8 +10,6 @@ import { FRAME_TIME, TEST_ACTIONS, TEST_CONTEXTS } from "#test/helpers/input";
 import { FluxReact } from "./flux-react";
 import type { CaptureTokenLike } from "./hooks/use-capture";
 
-_G.__DEV__ = true;
-
 function createFluxApp() {
 	const core = new FluxCore({ actions: TEST_ACTIONS, contexts: TEST_CONTEXTS });
 	const flux = new FluxReact<TestActions, TestContexts>();

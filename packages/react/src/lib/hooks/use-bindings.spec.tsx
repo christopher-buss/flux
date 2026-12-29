@@ -4,11 +4,9 @@ import type { InputHandle, InputPlatform } from "@rbxts/flux";
 import { describe, expect, it } from "@rbxts/jest-globals";
 import React from "@rbxts/react";
 
-import { makeRenderCounter, turnOffDevelopment } from "#test/helpers/probes";
+import { enableDevelopmentMode, makeRenderCounter } from "#test/helpers/probes";
 import { createTestFlux } from "#test/helpers/unit/flux";
 import { createUseBindings } from "./use-bindings";
-
-_G.__DEV__ = true;
 
 interface PlatformProbeProps {
 	readonly platform: InputPlatform;
@@ -120,6 +118,7 @@ describe("useBindings", () => {
 	it("should throw in development for a handle that was never registered", () => {
 		expect.assertions(1);
 
+		enableDevelopmentMode();
 		const { CountProbe, FluxProvider } = createBindingsHook();
 
 		expect(() => {
@@ -134,7 +133,6 @@ describe("useBindings", () => {
 	it("should have no bindings in production until the first registration", () => {
 		expect.assertions(2);
 
-		turnOffDevelopment();
 		const { core, CountProbe, FluxProvider, updateAndFlush } = createBindingsHook();
 		const late = fromAny<InputHandle, number>(999);
 

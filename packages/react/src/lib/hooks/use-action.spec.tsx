@@ -17,14 +17,12 @@ import { HOLD_THRESHOLD, TAP_THRESHOLD } from "#test/helpers/input";
 import {
 	createConcurrentRoot,
 	createLabeledJumpProbe,
+	enableDevelopmentMode,
 	makeLog,
 	makeRenderCounter,
-	turnOffDevelopment,
 } from "#test/helpers/probes";
 import { createTestFlux } from "#test/helpers/unit/flux";
 import { createUseAction } from "./use-action";
-
-_G.__DEV__ = true;
 
 type JumpSelector = (state: TestActionState) => ReadonlyArray<boolean>;
 
@@ -520,6 +518,7 @@ describe("useAction", () => {
 		it("should throw in development", () => {
 			expect.assertions(1);
 
+			enableDevelopmentMode();
 			const { FluxProvider, JumpProbe } = createActionHook();
 
 			expect(() => {
@@ -534,7 +533,6 @@ describe("useAction", () => {
 		it("should read no input in production until it is registered", () => {
 			expect.assertions(2);
 
-			turnOffDevelopment();
 			const { core, FluxProvider, JumpProbe, updateAndFlush } = createActionHook();
 			const late = fromAny<InputHandle, number>(999);
 

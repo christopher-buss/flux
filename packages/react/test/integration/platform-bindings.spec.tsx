@@ -8,8 +8,6 @@ import { FluxReact } from "#src/index";
 import type { TestActions, TestContexts } from "#test/helpers/input";
 import { TEST_ACTIONS, TEST_CONTEXTS } from "#test/helpers/input";
 
-_G.__DEV__ = true;
-
 describe("bindings of the current platform", () => {
 	it("should re-read bindings for the new platform", () => {
 		expect.assertions(2);

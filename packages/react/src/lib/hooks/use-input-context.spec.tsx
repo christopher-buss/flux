@@ -5,12 +5,10 @@ import { describe, expect, it } from "@rbxts/jest-globals";
 import React from "@rbxts/react";
 
 import type { TestContexts } from "#test/helpers/input";
-import { makeLog, makeRenderCounter, turnOffDevelopment } from "#test/helpers/probes";
+import { enableDevelopmentMode, makeLog, makeRenderCounter } from "#test/helpers/probes";
 import { createTestFlux } from "#test/helpers/unit/flux";
 import type { FluxInputContextInfo } from "./use-input-context";
 import { createUseActiveContext, createUseInputContext } from "./use-input-context";
-
-_G.__DEV__ = true;
 
 function createContextHooks() {
 	const flux = createTestFlux();
@@ -133,6 +131,7 @@ describe("a handle that nobody registered", () => {
 		(name) => {
 			expect.assertions(1);
 
+			enableDevelopmentMode();
 			const { [name]: useContextHook, FluxProvider } = createContextHooks();
 
 			function Probe(): React.ReactNode {
@@ -153,7 +152,6 @@ describe("a handle that nobody registered", () => {
 	it("should have no active context in production until it is registered", () => {
 		expect.assertions(2);
 
-		turnOffDevelopment();
 		const { core, FluxProvider, GameplayProbe, updateAndFlush } = createContextHooks();
 		const late = fromAny<InputHandle, number>(999);
 

@@ -15,15 +15,13 @@ import type { TestActions } from "#test/helpers/input";
 import { FRAME_TIME, HOLD_THRESHOLD } from "#test/helpers/input";
 import {
 	createConcurrentRoot,
+	enableDevelopmentMode,
 	makeLog,
 	makeRenderCounter,
-	turnOffDevelopment,
 } from "#test/helpers/probes";
 import { createTestFlux } from "#test/helpers/unit/flux";
 import type { UseCaptureOptions } from "./use-capture";
 import { createUseCapture, createUseCaptureAction } from "./use-capture";
-
-_G.__DEV__ = true;
 
 type JumpToken = CaptureToken<TestActions, "jump">;
 
@@ -217,6 +215,7 @@ describe("useCapture", () => {
 			(_age, kept) => {
 				expect.assertions(5);
 
+				enableDevelopmentMode();
 				const { CaptureProbe, countCaptures, FluxProvider, setInput, state } =
 					createCaptureHook();
 
@@ -251,6 +250,7 @@ describe("useCapture", () => {
 		it("should net exactly one live capture under StrictMode", () => {
 			expect.assertions(3);
 
+			enableDevelopmentMode();
 			const { CaptureProbe, countCaptures, FluxProvider, getToken, setInput } =
 				createCaptureHook();
 
@@ -276,6 +276,7 @@ describe("useCapture", () => {
 		it("should net exactly one live capture across a mount, cleanup, mount cycle", () => {
 			expect.assertions(3);
 
+			enableDevelopmentMode();
 			const { countCaptures, FluxProvider, state, useCapture } = createCaptureHook();
 			const depths = makeLog<number>();
 			const spy = jest.spyOn(state, "capture");
@@ -481,6 +482,7 @@ describe("useCapture", () => {
 		it("should release through the token one time", () => {
 			expect.assertions(4);
 
+			enableDevelopmentMode();
 			const { CaptureProbe, countCaptures, FluxProvider, getToken, setInput, state } =
 				createCaptureHook();
 
@@ -522,6 +524,7 @@ describe("useCapture", () => {
 		it("should capture on the explicitly supplied handle", () => {
 			expect.assertions(3);
 
+			enableDevelopmentMode();
 			const { core, FluxProvider, handle, register, useCapture } = createCaptureHook();
 			const explicitHandle = register("gameplay");
 
@@ -684,6 +687,7 @@ describe("useCapture", () => {
 		it("should not capture a new registration while enabled is false", () => {
 			expect.assertions(1);
 
+			enableDevelopmentMode();
 			const { CaptureProbe, core, flush, FluxProvider, handle, registerAs } =
 				createCaptureHook();
 
@@ -719,6 +723,7 @@ describe("useCapture", () => {
 			(isEnabled) => {
 				expect.assertions(1);
 
+				enableDevelopmentMode();
 				const { CaptureProbe, FluxProvider } = createCaptureHook();
 
 				expect(() => {
@@ -734,7 +739,6 @@ describe("useCapture", () => {
 		it("should capture in production after the first registration and a flush", () => {
 			expect.assertions(3);
 
-			turnOffDevelopment();
 			const { CaptureProbe, core, flush, FluxProvider, getToken, registerAs } =
 				createCaptureHook();
 			const late = fromAny<InputHandle, number>(999);
@@ -761,6 +765,7 @@ describe("useCapture", () => {
 		it("should not capture on mount when enabled is false", () => {
 			expect.assertions(2);
 
+			enableDevelopmentMode();
 			const { CaptureProbe, countCaptures, FluxProvider, setInput, state } =
 				createCaptureHook();
 
@@ -780,6 +785,7 @@ describe("useCapture", () => {
 		it("should capture when enabled flips true and release when it flips false", () => {
 			expect.assertions(4);
 
+			enableDevelopmentMode();
 			const { CaptureProbe, countCaptures, FluxProvider, setInput, state } =
 				createCaptureHook();
 
@@ -845,6 +851,7 @@ describe("useCapture", () => {
 		it("should not leak captures across repeated enabled toggles", () => {
 			expect.assertions(3);
 
+			enableDevelopmentMode();
 			const { CaptureProbe, countCaptures, FluxProvider } = createCaptureHook();
 
 			const { rerender, unmount } = render(
@@ -901,6 +908,7 @@ describe("useCapture", () => {
 		it("should label each capture with the debugLabel of its own render", () => {
 			expect.assertions(2);
 
+			enableDevelopmentMode();
 			const { CaptureProbe, FluxProvider, state } = createCaptureHook();
 
 			function readLabels(action: "interact" | "jump"): Array<string | undefined> {
@@ -929,6 +937,7 @@ describe("useCapture", () => {
 		it("should report inert Bool reads before the capture lands", () => {
 			expect.assertions(2);
 
+			enableDevelopmentMode();
 			const { countCaptures, FluxProvider, setInput, useCapture } = createCaptureHook();
 			const reads = makeLog<Record<string, boolean | number>>();
 			setInput({ jump: true });

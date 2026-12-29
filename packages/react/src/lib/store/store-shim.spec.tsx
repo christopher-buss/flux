@@ -1,4 +1,3 @@
-import { afterThis } from "@flux/test-utils";
 import {
 	act,
 	render,
@@ -11,12 +10,15 @@ import { describe, expect, it } from "@rbxts/jest-globals";
 import React, { useEffect, useLayoutEffect, useState } from "@rbxts/react";
 
 import type { Log, RenderCounter } from "#test/helpers/probes";
-import { createConcurrentRoot, makeLog, makeRenderCounter } from "#test/helpers/probes";
+import {
+	createConcurrentRoot,
+	enableDevelopmentMode,
+	makeLog,
+	makeRenderCounter,
+} from "#test/helpers/probes";
 import type { ExternalStore } from "#test/helpers/unit/external-store";
 import { createExternalStore } from "#test/helpers/unit/external-store";
 import { useSyncExternalStoreShim } from "./store-shim";
-
-_G.__DEV__ = true;
 
 interface StoreProps {
 	readonly store: ExternalStore<string>;
@@ -265,6 +267,7 @@ describe("useSyncExternalStoreShim", () => {
 	it("should throw in dev when getSnapshot is not reference-cached", () => {
 		expect.assertions(1);
 
+		enableDevelopmentMode();
 		const store = createExternalStore("initial");
 
 		function Probe(): React.ReactNode {
@@ -280,6 +283,7 @@ describe("useSyncExternalStoreShim", () => {
 	it("should treat a vector with NaN as unchanged until another vector replaces it", () => {
 		expect.assertions(3);
 
+		enableDevelopmentMode();
 		const store = createExternalStore(Vector2.zero.Unit);
 		const counter = makeRenderCounter();
 
@@ -300,11 +304,6 @@ describe("useSyncExternalStoreShim", () => {
 
 	it("should read the snapshot once per render outside dev", () => {
 		expect.assertions(1);
-
-		_G.__DEV__ = false;
-		afterThis(() => {
-			_G.__DEV__ = true;
-		});
 
 		const store = createExternalStore("initial");
 		const reads = makeRenderCounter();

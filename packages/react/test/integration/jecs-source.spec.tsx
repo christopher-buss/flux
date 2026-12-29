@@ -9,8 +9,6 @@ import type { TestActions, TestContexts } from "#test/helpers/input";
 import { FRAME_TIME, TEST_ACTIONS, TEST_CONTEXTS } from "#test/helpers/input";
 import { createLabeledJumpProbe } from "#test/helpers/probes";
 
-_G.__DEV__ = true;
-
 function createEntityApp() {
 	const world = createWorld();
 	const core = new FluxJecs(world, { actions: TEST_ACTIONS, contexts: TEST_CONTEXTS });

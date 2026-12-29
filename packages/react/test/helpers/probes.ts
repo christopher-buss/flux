@@ -76,9 +76,9 @@ export function createLabeledJumpProbe(
 	};
 }
 
-export function turnOffDevelopment(): void {
-	_G.__DEV__ = false;
+export function enableDevelopmentMode(): void {
+	_G.__DEV__ = true;
 	afterThis(() => {
-		_G.__DEV__ = true;
+		_G.__DEV__ = false;
 	});
 }
