@@ -5,7 +5,7 @@
 	},
 	"include": [
 		"eslint.config.ts",
-		"jest.package.config.ts",
+		"jest.shared.ts",
 		"oxlint.config.ts",
 		"scripts/**/*.ts",
 		"types/tools/*.d.ts"

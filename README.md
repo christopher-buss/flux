@@ -144,6 +144,9 @@ end)
 [Open an issue](https://github.com/christopher-buss/flux/issues) for a problem
 or an idea. See [CONTRIBUTING.md](CONTRIBUTING.md) to work on the code.
 
+The `christopher-buss/flux` repository is a mirror: its commits come from
+another repository.
+
 ## License
 
 [MIT](LICENSE)
