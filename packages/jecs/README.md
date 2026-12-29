@@ -61,8 +61,8 @@ RunService.PreSimulation.Connect((deltaTime) => {
 });
 ```
 
-- Make the instance one time for each world and share it. A second instance has
-  its own component, tags and input.
+- Make one instance for the whole game and share it. A second instance has its
+  own component, tags and input.
 - The component holds the same object for as long as the entity is registered.
   Its reads change each frame, but Jecs does not see a change, so do not wait
   for one with `world.changed`.

@@ -23,10 +23,15 @@ import type {
 } from "./core-types";
 import type { HandleBindings } from "./handles/handle-bindings";
 import { HandleRegistry } from "./handles/handle-registry";
+import { SecondCoreDetector } from "./second-core-detector";
 import { createInertState } from "./state/action-state";
 import type { ActionState } from "./state/action-state-types";
 import type { ActionValue } from "./state/value";
 import { getNeutralValue } from "./state/value";
+
+const CALLER_LEVEL = 3;
+
+const secondCoreDetector = new SecondCoreDetector();
 
 /**
  * How input state goes from the client to the server.
@@ -113,6 +118,9 @@ export class FluxCore<Actions extends ActionMap = ActionMap, Contexts extends st
 	private readonly actions: Actions;
 	private readonly contexts: Record<string, ContextConfig>;
 	private readonly handles: HandleRegistry<Actions, Contexts>;
+	private readonly use = _G.__DEV__
+		? secondCoreDetector.add(debug.traceback("", CALLER_LEVEL))
+		: undefined;
 
 	constructor({
 		actions,
@@ -160,6 +168,10 @@ export class FluxCore<Actions extends ActionMap = ActionMap, Contexts extends st
 	 * Tears down the core instance and releases all resources.
 	 */
 	public destroy(): void {
+		if (this.use !== undefined) {
+			this.use.isDestroyed = true;
+		}
+
 		this.handles.clear();
 	}
 
@@ -624,6 +636,10 @@ export class FluxCore<Actions extends ActionMap = ActionMap, Contexts extends st
 	 * @param deltaTime - Time elapsed since last frame in seconds.
 	 */
 	public update(deltaTime: number): void {
+		if (this.use !== undefined) {
+			secondCoreDetector.update(this.use);
+		}
+
 		this.handles.update(deltaTime);
 	}
 
