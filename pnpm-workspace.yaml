@@ -5,13 +5,13 @@ nodePackageMap:
   mode: write-only
 
 overrides:
-  "@typescript-eslint/eslint-plugin": 8.76.0
-  "@typescript-eslint/parser": 8.76.0
-  "@typescript-eslint/scope-manager": 8.76.0
-  "@typescript-eslint/type-utils": 8.76.0
-  "@typescript-eslint/types": 8.76.0
-  "@typescript-eslint/typescript-estree": 8.76.0
-  "@typescript-eslint/utils": 8.76.0
+  "@typescript-eslint/eslint-plugin": 8.79.0
+  "@typescript-eslint/parser": 8.79.0
+  "@typescript-eslint/scope-manager": 8.79.0
+  "@typescript-eslint/type-utils": 8.79.0
+  "@typescript-eslint/types": 8.79.0
+  "@typescript-eslint/typescript-estree": 8.79.0
+  "@typescript-eslint/utils": 8.79.0
 
 patchedDependencies:
   "@rbxts-js/react-testing-library-lua@12.3.4-ts.3": >-
@@ -40,6 +40,16 @@ minimumReleaseAgeExclude:
   - "@tsrs/linux-x64-musl@7.1.0"
   - "@tsrs/win32-arm64@7.1.0"
   - "@tsrs/win32-x64@7.1.0"
+  - "@typescript-eslint/eslint-plugin@8.79.0"
+  - "@typescript-eslint/parser@8.79.0"
+  - "@typescript-eslint/project-service@8.79.0"
+  - "@typescript-eslint/scope-manager@8.79.0"
+  - "@typescript-eslint/tsconfig-utils@8.79.0"
+  - "@typescript-eslint/type-utils@8.79.0"
+  - "@typescript-eslint/types@8.79.0"
+  - "@typescript-eslint/typescript-estree@8.79.0"
+  - "@typescript-eslint/utils@8.79.0"
+  - "@typescript-eslint/visitor-keys@8.79.0"
   - arktype@3.0.2
   - eslint-plugin-flawless
   - eslint-plugin-roblox-ts@1.5.0
