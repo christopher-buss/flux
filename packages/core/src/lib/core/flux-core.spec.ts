@@ -1845,6 +1845,125 @@ describe("fluxCore", () => {
 		});
 	});
 
+	describe("a second core in development mode", () => {
+		it("should warn only while the first core still runs, and name its origin", () => {
+			expect.assertions(3);
+
+			enableDevelopmentMode();
+			const warned = jest.spyOn(jest.globalEnv, "warn");
+			warned.mockImplementation(() => {});
+			afterThis(() => {
+				warned.mockRestore();
+			});
+			function runTogether(...cores: ReadonlyArray<TestCore>): void {
+				for (const _ of $range(1, 60)) {
+					for (const core of cores) {
+						core.update(0.016);
+					}
+				}
+			}
+
+			const replaced = createTestCore();
+			const live = new FluxCore({ actions: TEST_ACTIONS, contexts: TEST_CONTEXTS });
+			replaced.destroy();
+			runTogether(replaced, live);
+
+			expect(warned).never.toHaveBeenCalled();
+
+			runTogether(live, createTestCore());
+
+			expect(warned).toHaveBeenCalledOnce();
+			expect(warned).toHaveBeenCalledWith(
+				expect.stringMatching("First core made at:\n[^\n]*flux%-core%.spec"),
+			);
+		});
+	});
+
+	describe("binding overrides", () => {
+		function registerGameplay() {
+			const core = createTestCore();
+			const handle = core.register({
+				contexts: ["gameplay"],
+				parent: new Instance("Folder"),
+			});
+			return { core, handle };
+		}
+
+		it("should replace every override with the loaded state", () => {
+			expect.assertions(2);
+
+			const { core, handle } = registerGameplay();
+			core.rebind({ action: "throttle", bindings: [Enum.KeyCode.F], handle });
+			core.loadBindings(handle, { jump: { gamepad: [Enum.KeyCode.ButtonY] } });
+
+			expect(core.getBindings({ action: "jump", handle })).toStrictEqual([
+				Enum.KeyCode.Space,
+				Enum.KeyCode.ButtonY,
+			]);
+			expect(core.getBindings({ action: "throttle", handle })).toStrictEqual([
+				Enum.KeyCode.LeftShift,
+			]);
+		});
+
+		it("should replace every override with the bindings of rebindAll", () => {
+			expect.assertions(2);
+
+			const { core, handle } = registerGameplay();
+			core.rebind({ action: "throttle", bindings: [Enum.KeyCode.F], handle });
+			core.rebindAll(handle, { jump: { keyboard: [Enum.KeyCode.G] } });
+
+			expect(core.getBindings({ action: "jump", handle })).toStrictEqual([Enum.KeyCode.G]);
+			expect(core.getBindings({ action: "throttle", handle })).toStrictEqual([
+				Enum.KeyCode.LeftShift,
+			]);
+		});
+
+		it("should give every action its declared bindings after resetAllBindings", () => {
+			expect.assertions(2);
+
+			const { core, handle } = registerGameplay();
+			core.rebind({ action: "jump", bindings: [Enum.KeyCode.F], handle });
+			core.rebind({ action: "throttle", bindings: [Enum.KeyCode.G], handle });
+			core.resetAllBindings(handle);
+
+			expect(core.getBindings({ action: "jump", handle })).toStrictEqual([
+				Enum.KeyCode.Space,
+			]);
+			expect(core.getBindings({ action: "throttle", handle })).toStrictEqual([
+				Enum.KeyCode.LeftShift,
+			]);
+		});
+
+		it("should reset one platform and keep the overrides of the other", () => {
+			expect.assertions(1);
+
+			const { core, handle } = registerGameplay();
+			core.rebindAll(handle, {
+				jump: { gamepad: [Enum.KeyCode.ButtonY], keyboard: [Enum.KeyCode.F] },
+			});
+			core.resetAllBindingsForPlatform(handle, "gamepad");
+
+			expect(core.getBindings({ action: "jump", handle })).toStrictEqual([Enum.KeyCode.F]);
+		});
+
+		it("should reset one action on one platform", () => {
+			expect.assertions(2);
+
+			const { core, handle } = registerGameplay();
+			core.rebindAll(handle, {
+				jump: { gamepad: [Enum.KeyCode.ButtonY], keyboard: [Enum.KeyCode.F] },
+				throttle: { gamepad: [Enum.KeyCode.ButtonR2] },
+			});
+			core.resetBindingsForPlatform({ action: "jump", handle, platform: "gamepad" });
+
+			expect(core.getBindings({ action: "jump", handle })).toStrictEqual([Enum.KeyCode.F]);
+			expect(core.getBindings({ action: "throttle", handle })).toStrictEqual([
+				Enum.KeyCode.LeftShift,
+				Enum.KeyCode.ButtonR2,
+			]);
+		});
+	});
+
 	describe("getAllBindings", () => {
 		it("should return all actions with their effective bindings", () => {
 			expect.assertions(4);

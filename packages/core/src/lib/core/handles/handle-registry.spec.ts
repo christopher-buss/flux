@@ -161,6 +161,20 @@ describe("subscribe", () => {
 		}).toThrow("handle already registered");
 	});
 
+	it("should reject a second handle for the same instances", () => {
+		expect.assertions(2);
+
+		const scope = createScope();
+		const registry = createRegistry();
+		registry.subscribe(HANDLE, scope);
+		const second = fromAny<InputHandle, number>(43);
+
+		expect(() => {
+			registry.subscribe(second, scope);
+		}).toThrow("handle 42 already subscribes to Folder");
+		expect(() => registry.get(second)).toThrow("handle not registered: 43");
+	});
+
 	it("should throw for an unknown context", () => {
 		expect.assertions(1);
 

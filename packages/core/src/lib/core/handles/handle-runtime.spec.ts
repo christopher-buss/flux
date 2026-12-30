@@ -402,6 +402,20 @@ describe("addContext", () => {
 		expect(instances.searches).toBeEmpty();
 	});
 
+	it("should stop the search when the handle cancels its latest start", () => {
+		expect.assertions(1);
+
+		const { instances, runtime } = createRuntime({});
+		const menu = createServerMenu(instances);
+		runtime.addContext("menu");
+		runtime.removeContext("menu");
+		const cancel = runtime.addContext("menu");
+		cancel();
+		addServerAction(menu);
+
+		expect(instances.actionsByContext.get("menu")!.isEmpty()).toBeTrue();
+	});
+
 	it("should find the actions that arrived while no search ran", () => {
 		expect.assertions(2);
 
@@ -501,6 +515,25 @@ describe("getOwnedBindings", () => {
 		const { runtime } = createRuntime({ isOwned: false });
 
 		expect(() => runtime.getOwnedBindings()).toThrow("cannot rebind a subscribed handle");
+	});
+});
+
+describe("isSubscribedTo", () => {
+	it("should be true only for the parent of a subscribed handle", () => {
+		expect.assertions(2);
+
+		const { instances, runtime } = createRuntime({ isOwned: false });
+
+		expect(runtime.isSubscribedTo(instances.parent)).toBeTrue();
+		expect(runtime.isSubscribedTo(new Instance("Folder"))).toBeFalse();
+	});
+
+	it("should be false for a handle that owns its instances", () => {
+		expect.assertions(1);
+
+		const { instances, runtime } = createRuntime({ isOwned: true });
+
+		expect(runtime.isSubscribedTo(instances.parent)).toBeFalse();
 	});
 });
 

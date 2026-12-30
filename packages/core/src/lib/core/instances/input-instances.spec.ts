@@ -448,6 +448,22 @@ describe("adoptInputContext", () => {
 		expect(data.owned).toBeFalse();
 	});
 
+	it("should leave out an action that another handle made", () => {
+		expect.assertions(1);
+
+		const inputContext = new Instance("InputContext");
+		const other = createInputAction("jump", inputContext);
+		const move = createInputAction("move", inputContext);
+		const data = createInstanceData({
+			made: new Set([other]),
+			owned: false,
+			parent: new Instance("Folder"),
+		});
+		adopt(data, inputContext);
+
+		expect(getContextActions(data, "ui")).toStrictEqual(new Map([["move", move]]));
+	});
+
 	it("should disable a context that ended before it arrived", () => {
 		expect.assertions(1);
 
