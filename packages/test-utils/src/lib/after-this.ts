@@ -44,7 +44,7 @@ afterEach(async () => {
  * it("should connect to an event", () => {
  * 	expect.assertions(1);
  *
- * 	const connection = signal.Connect(() => {});
+ * 	const connection = signal.Connect(jest.fn());
  * 	afterThis(() => {
  * 		connection.Disconnect();
  * 	});

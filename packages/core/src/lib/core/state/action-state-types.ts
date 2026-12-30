@@ -56,6 +56,7 @@ export interface DebugCapture {
  * if (confirm.justPressed()) {
  * 	acceptDialog();
  * }
+ *
  * confirm.release();
  * ```
  * @template Actions - The action map containing the captured action.
@@ -228,8 +229,8 @@ export interface ActionState<Actions extends ActionMap = ActionMap> {
 	 * code cannot branch on capture status.
 	 * @example
 	 * ```ts
-	 * for (const { label, traceback } of state.debugCaptures("confirm")) {
-	 * 	print(label ?? "<unlabeled>", traceback);
+	 * for (const { label = "<unlabeled>", traceback } of state.debugCaptures("confirm")) {
+	 * 	print(label, traceback);
 	 * }
 	 * ```
 	 * @param action - Any action name.

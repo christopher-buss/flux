@@ -270,7 +270,9 @@ export class FluxCore<Actions extends ActionMap = ActionMap, Contexts extends st
 	 * @example
 	 * ```ts
 	 * const info = core.getContextInfo(handle, "menu");
-	 * if (info.active) print(`menu priority: ${info.priority}`);
+	 * if (info.active) {
+	 * 	print(`menu priority: ${info.priority}`);
+	 * }
 	 * ```
 	 */
 	public getContextInfo(handle: InputHandle, context: Contexts): ContextInfo<Actions> {

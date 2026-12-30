@@ -1,4 +1,8 @@
-/** `T` with each property optional, at every depth of its objects. */
+/**
+ * `T` with each property optional, at every depth of its objects.
+ *
+ * @template T - The type to make partial.
+ */
 type DeepPartial<T> = T extends
 	| Callback
 	| ReadonlyArray<unknown>
