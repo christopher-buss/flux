@@ -45,8 +45,8 @@
 	"types": "out/index.d.ts",
 	"files": [
 		"default.project.json",
-		"out/**/*.d.ts",
-		"out/**/*.luau"
+		"dist/index.d.ts",
+		"dist/init.luau"
 	],
 	"scripts": {
 		"build": "sloptor build -p tsconfig.lib.json",
@@ -72,10 +72,12 @@
 		"access": "public",
 		"exports": {
 			".": {
-				"types": "./out/index.d.ts",
-				"default": "./out/init.luau"
+				"types": "./dist/index.d.ts",
+				"default": "./dist/init.luau"
 			},
 			"./package.json": "./package.json"
-		}
+		},
+		"main": "dist/init.luau",
+		"types": "dist/index.d.ts"
 	}
 }

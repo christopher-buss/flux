@@ -36,6 +36,10 @@ jobs:
       - name: Install
         run: nci
 
+      - name: Name the Rojo node of each package after its published folder
+        run: >-
+          sed -i 's/"out": {/"dist": {/' packages/*/default.project.json
+
       - name: Build
         run: pnpm build
 
@@ -58,9 +62,26 @@ jobs:
               echo "::error::The tag $GITHUB_REF_NAME does not match $spec."
               exit 1
             fi
+            sed -i 's/"$path": "out"/"$path": "dist"/' "$folder/default.project.json"
             # The release job publishes in the order of the file names.
-            pnpm --dir "$folder" pack --config.ignore-scripts=true \
-              --out "$PWD/release/$index-$(basename "$folder").tgz"
+            tarball="$PWD/release/$index-$(basename "$folder").tgz"
+            pnpm --dir "$folder" pack --config.ignore-scripts=true --out "$tarball"
+            contents="$(mktemp -d)"
+            tar -xf "$tarball" -C "$contents" --strip-components=1
+            named="$(jq -r '
+              .main, .types, (.exports[]? | strings, objects[]), (.. | objects | .["$path"])
+              | values
+            ' "$contents/package.json" "$contents/default.project.json")"
+            for file in $named; do
+              if [[ ! -e "$contents/$file" ]]; then
+                echo "::error::$spec names $file but does not contain it."
+                exit 1
+              fi
+            done
+            if grep -E '"flux[a-z-]*"\)\.out\b' "$contents/dist/init.luau"; then
+              echo "::error::$spec imports a flux package from its unpublished folder."
+              exit 1
+            fi
             awk -v heading="## $version" '/^## /{on = $0 == heading; next} on' \
               "$folder/CHANGELOG.md" > release/notes.md
             index=$((index + 1))
