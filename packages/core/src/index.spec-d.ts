@@ -164,7 +164,7 @@ describe("action state", () => {
 		Record<"throttle", ActionConfig<"Direction1D">>;
 
 	it("should read each action by its name", () => {
-		expectTypeOf<Parameters<Entry.ActionState<Actions>["getState"]>>().toEqualTypeOf<
+		expectTypeOf<Parameters<Entry.ActionState<Actions>["getValue"]>>().toEqualTypeOf<
 			[action: "jump" | "throttle"]
 		>();
 	});

@@ -140,8 +140,8 @@ type TokenOfEachType = CaptureToken<ActionOfEachType, "Bool"> &
 	CaptureToken<ActionOfEachType, "Direction3D"> &
 	CaptureToken<ActionOfEachType, "ViewportPosition">;
 
-interface CaptureReads extends Omit<TokenOfEachType, "getState"> {
-	getState(): CaptureValue;
+interface CaptureReads extends Omit<TokenOfEachType, "getValue"> {
+	getValue(): CaptureValue;
 }
 
 interface CaptureTarget<Actions extends ActionMap, Contexts extends string, Handle extends number> {
@@ -307,8 +307,8 @@ function createTokenReads<Target extends { readonly neutralValue: CaptureValue }
 		direction2d(): Vector2 {
 			return findLiveHold()?.token.direction2d() ?? Vector2.zero;
 		},
-		getState(): CaptureValue {
-			return findLiveHold()?.token.getState() ?? target.neutralValue;
+		getValue(): CaptureValue {
+			return findLiveHold()?.token.getValue() ?? target.neutralValue;
 		},
 		justPressed(): boolean {
 			return findLiveHold()?.token.justPressed() ?? false;

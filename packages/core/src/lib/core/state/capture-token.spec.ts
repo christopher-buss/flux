@@ -47,7 +47,7 @@ describe("capture token", () => {
 
 		const token = new EntryCaptureToken(createPressedEntry(), {});
 
-		expect(token.getState()).toBeTrue();
+		expect(token.getValue()).toBeTrue();
 		expect(readFlags(token)).toStrictEqual({
 			...INERT_FLAGS,
 			axisBecameActive: true,

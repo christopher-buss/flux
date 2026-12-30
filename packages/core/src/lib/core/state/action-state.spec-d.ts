@@ -52,7 +52,7 @@ describe("capture", () => {
 		expectTypeOf<JumpToken["pressed"]>().toEqualTypeOf<() => boolean>();
 		expectTypeOf<JumpToken["justPressed"]>().toEqualTypeOf<() => boolean>();
 		expectTypeOf<JumpToken["justReleased"]>().toEqualTypeOf<() => boolean>();
-		expectTypeOf<JumpToken["getState"]>().toEqualTypeOf<() => boolean>();
+		expectTypeOf<JumpToken["getValue"]>().toEqualTypeOf<() => boolean>();
 	});
 
 	it("should reject axis reads on a Bool token", () => {
@@ -68,7 +68,7 @@ describe("capture", () => {
 		expectTypeOf<MoveToken["direction2d"]>().toEqualTypeOf<() => Vector2>();
 		expectTypeOf<MoveToken["axisBecameActive"]>().toEqualTypeOf<() => boolean>();
 		expectTypeOf<MoveToken["axisBecameInactive"]>().toEqualTypeOf<() => boolean>();
-		expectTypeOf<MoveToken["getState"]>().toEqualTypeOf<() => Vector2>();
+		expectTypeOf<MoveToken["getValue"]>().toEqualTypeOf<() => Vector2>();
 	});
 
 	it("should reject Bool reads on a Direction2D token", () => {
@@ -206,13 +206,13 @@ describe("ActionState generic queries", () => {
 		expectTypeOf<State["ongoing"]>().toBeCallableWith("fly");
 	});
 
-	it("should return typed value from getState", () => {
+	it("should return typed value from getValue", () => {
 		const [state] = createActionState(actions);
-		expectTypeOf(state.getState("jump")).toEqualTypeOf<boolean>();
-		expectTypeOf(state.getState("move")).toEqualTypeOf<Vector2>();
-		expectTypeOf(state.getState("throttle")).toEqualTypeOf<number>();
-		expectTypeOf(state.getState("fly")).toEqualTypeOf<Vector3>();
-		expectTypeOf(state.getState("aim")).toEqualTypeOf<Vector2>();
+		expectTypeOf(state.getValue("jump")).toEqualTypeOf<boolean>();
+		expectTypeOf(state.getValue("move")).toEqualTypeOf<Vector2>();
+		expectTypeOf(state.getValue("throttle")).toEqualTypeOf<number>();
+		expectTypeOf(state.getValue("fly")).toEqualTypeOf<Vector3>();
+		expectTypeOf(state.getValue("aim")).toEqualTypeOf<Vector2>();
 	});
 
 	it("should default to string for AllActions methods", () => {

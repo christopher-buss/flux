@@ -110,7 +110,7 @@ class EntryActionState<T extends ActionMap> implements ActionState<T> {
 		return readDirection2d(getEntry(this.entries, action));
 	}
 
-	public getState<A extends AllActions<T>>(action: A): ActionValue<T, A> {
+	public getValue<A extends AllActions<T>>(action: A): ActionValue<T, A> {
 		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- updateAction rejects a value of another type
 		return readValue(getEntry(this.entries, action)) as ActionValue<T, A>;
 	}

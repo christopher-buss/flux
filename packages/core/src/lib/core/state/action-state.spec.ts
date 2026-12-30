@@ -352,14 +352,24 @@ describe("createActionState", () => {
 		});
 	});
 
-	describe("getState", () => {
+	describe("getValue", () => {
 		it("should return the current value", () => {
 			expect.assertions(1);
 
 			const [state, internal] = createActionState(TEST_ACTIONS);
 			internal.updateAction(createFrame());
 
-			expect(state.getState("jump")).toBeTrue();
+			expect(state.getValue("jump")).toBeTrue();
+		});
+
+		it("should return the input of a Bool action before its trigger fires", () => {
+			expect.assertions(2);
+
+			const [state, internal] = createActionState(TEST_ACTIONS);
+			internal.updateAction(createFrame({ triggerState: "ongoing" }));
+
+			expect(state.getValue("jump")).toBeTrue();
+			expect(state.pressed("jump")).toBeFalse();
 		});
 	});
 
@@ -477,30 +487,30 @@ describe("createActionState", () => {
 			expect(state.axisBecameInactive("move")).toBeFalse();
 		});
 
-		it("should return neutral false for a claimed Bool getState", () => {
+		it("should return neutral false for a claimed Bool getValue", () => {
 			expect.assertions(2);
 
 			const [state, internal] = createActionState(TEST_ACTIONS);
 			internal.updateAction(createFrame());
 
-			expect(state.getState("jump")).toBeTrue();
+			expect(state.getValue("jump")).toBeTrue();
 
 			state.claim("jump");
 
-			expect(state.getState("jump")).toBeFalse();
+			expect(state.getValue("jump")).toBeFalse();
 		});
 
-		it("should return the neutral vector for a claimed Direction2D getState", () => {
+		it("should return the neutral vector for a claimed Direction2D getValue", () => {
 			expect.assertions(2);
 
 			const [state, internal] = createActionState(TEST_ACTIONS);
 			internal.updateAction(createFrame({ action: "move", value: new Vector2(1, 0) }));
 
-			expect(state.getState("move")).toStrictEqual(new Vector2(1, 0));
+			expect(state.getValue("move")).toStrictEqual(new Vector2(1, 0));
 
 			state.claim("move");
 
-			expect(state.getState("move")).toBe(Vector2.zero);
+			expect(state.getValue("move")).toBe(Vector2.zero);
 		});
 
 		it("should return neutral 0 for a claimed axis1d", () => {
@@ -730,15 +740,15 @@ describe("createActionState", () => {
 			expect(state.position2d("cursor")).toBe(Vector2.zero);
 		});
 
-		it("should let the holder read getState while others read neutral", () => {
+		it("should let the holder read getValue while others read neutral", () => {
 			expect.assertions(2);
 
 			const [state, internal] = createActionState(TEST_ACTIONS);
 			const token = state.capture("jump");
 			internal.updateAction(createFrame());
 
-			expect(token.getState()).toBeTrue();
-			expect(state.getState("jump")).toBeFalse();
+			expect(token.getValue()).toBeTrue();
+			expect(state.getValue("jump")).toBeFalse();
 		});
 
 		it("should let the holder read durations while others read 0", () => {
@@ -871,7 +881,7 @@ describe("createActionState", () => {
 				internal.updateAction(createFrame({ triggerState: "ongoing" }));
 				internal.updateAction(createFrame());
 
-				expect(first.getState()).toBeFalse();
+				expect(first.getValue()).toBeFalse();
 				expect(first.currentDuration()).toBe(0);
 				expect(first.previousDuration()).toBe(0);
 				expect(first.canceled()).toBeFalse();
@@ -1194,7 +1204,7 @@ describe("createActionState", () => {
 				const successor = state.capture("jump");
 
 				expect(successor.pressed()).toBeTrue();
-				expect(successor.getState()).toBeTrue();
+				expect(successor.getValue()).toBeTrue();
 				expect(state.pressed("jump")).toBeFalse();
 			});
 
@@ -1702,7 +1712,7 @@ describe("createInertState", () => {
 			currentDuration: state.currentDuration("jump"),
 			debugCaptures: state.debugCaptures("jump"),
 			direction2d: state.direction2d("move"),
-			getState: state.getState("jump"),
+			getValue: state.getValue("jump"),
 			justPressed: state.justPressed("jump"),
 			justReleased: state.justReleased("jump"),
 			ongoing: state.ongoing("jump"),
@@ -1721,7 +1731,7 @@ describe("createInertState", () => {
 			currentDuration: 0,
 			debugCaptures: [],
 			direction2d: Vector2.zero,
-			getState: false,
+			getValue: false,
 			justPressed: false,
 			justReleased: false,
 			ongoing: false,

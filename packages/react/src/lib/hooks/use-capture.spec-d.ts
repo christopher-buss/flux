@@ -43,7 +43,7 @@ describe("FluxUseCapture", () => {
 
 	it("should expose the reads of the captured action's kind", () => {
 		expectTypeOf(useCapture("jump").pressed()).toEqualTypeOf<boolean>();
-		expectTypeOf(useCapture("jump").getState()).toEqualTypeOf<boolean>();
+		expectTypeOf(useCapture("jump").getValue()).toEqualTypeOf<boolean>();
 		expectTypeOf(useCapture("move").direction2d()).toEqualTypeOf<Vector2>();
 		expectTypeOf(useCapture("look").position2d()).toEqualTypeOf<Vector2>();
 	});

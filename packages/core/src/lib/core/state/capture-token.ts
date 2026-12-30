@@ -58,7 +58,7 @@ export class EntryCaptureToken {
 		return readDirection2d(this.entry, this.viewer);
 	}
 
-	public getState(): ActionValueType {
+	public getValue(): ActionValueType {
 		return readValue(this.entry, this.viewer);
 	}
 

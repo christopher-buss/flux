@@ -5,7 +5,7 @@ status: accepted
 # Claim-aware reads
 
 A **Claim** marks the input of an **Action** as used for the rest of the frame.
-Each processed read of a claimed Action, such as `justPressed`, `getState` or
+Each processed read of a claimed Action, such as `justPressed`, `getValue` or
 `currentDuration`, gives `false`, `0` or the **Neutral Value**. Only the reads
 that start with `raw` ignore a Claim, because raw means before the **Triggers**
 and before every Claim.

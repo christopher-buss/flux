@@ -249,11 +249,14 @@ export interface ActionState<Actions extends ActionMap = ActionMap> {
 	 * Returns the typed runtime value for any action.
 	 * @remarks Returns the action type's neutral value while the action is
 	 * claimed: false, 0, `Vector2.zero`, or `Vector3.zero`.
+	 *
+	 * For a `Bool` action, this is the input and not the trigger: use
+	 * {@link ActionState.pressed} to know if the trigger fired.
 	 * @template A - The action name, used to resolve the return type.
 	 * @param action - Any action name.
 	 * @returns The action's current value with its correct type.
 	 */
-	getState<A extends AllActions<Actions>>(action: A): ActionValue<Actions, A>;
+	getValue<A extends AllActions<Actions>>(action: A): ActionValue<Actions, A>;
 
 	/**
 	 * Whether the action is enabled and not claimed.
@@ -425,9 +428,11 @@ interface CaptureTokenBase<Actions extends ActionMap, A extends AllActions<Actio
 
 	/**
 	 * Returns the captured action's typed runtime value.
+	 * @remarks For a `Bool` action, this is the input and not the trigger: use
+	 * {@link CaptureTokenBoolReads.pressed} to know if the trigger fired.
 	 * @returns The action's current value with its correct type.
 	 */
-	getState(): ActionValue<Actions, A>;
+	getValue(): ActionValue<Actions, A>;
 
 	/**
 	 * Whether the captured action's trigger is currently ongoing.

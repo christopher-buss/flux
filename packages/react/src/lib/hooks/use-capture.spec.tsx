@@ -32,7 +32,7 @@ interface CaptureProbeProps {
 
 interface CaptureReads {
 	readonly canceled: boolean;
-	readonly getState: boolean;
+	readonly getValue: boolean;
 	readonly pressed: boolean;
 }
 
@@ -49,7 +49,7 @@ function createCaptureHook() {
 		tokens.push(token);
 		reads.push({
 			canceled: token.canceled(),
-			getState: token.getState(),
+			getValue: token.getValue(),
 			pressed: token.pressed(),
 		});
 		return undefined;
@@ -140,7 +140,7 @@ describe("useCapture", () => {
 			);
 
 			expect(tokens()[0]).toBeDefined();
-			expect(reads()[0]).toStrictEqual({ canceled: false, getState: false, pressed: false });
+			expect(reads()[0]).toStrictEqual({ canceled: false, getValue: false, pressed: false });
 		});
 
 		it("should keep the token and the capture across re-renders", () => {
@@ -348,7 +348,7 @@ describe("useCapture", () => {
 				</FluxProvider>,
 			);
 
-			expect(reads()[1]).toStrictEqual({ canceled: false, getState: true, pressed: true });
+			expect(reads()[1]).toStrictEqual({ canceled: false, getValue: true, pressed: true });
 
 			rerender(
 				<FluxProvider>
@@ -356,7 +356,7 @@ describe("useCapture", () => {
 				</FluxProvider>,
 			);
 
-			expect(reads()[2]).toStrictEqual({ canceled: false, getState: false, pressed: false });
+			expect(reads()[2]).toStrictEqual({ canceled: false, getValue: false, pressed: false });
 		});
 
 		it.each<[string, CaptureProbeProps]>([
@@ -456,7 +456,7 @@ describe("useCapture", () => {
 			const values = makeLog<boolean | Vector2>();
 
 			function Probe({ action }: { readonly action: "jump" | "move" }): React.ReactNode {
-				values.push(useCapture(action).getState());
+				values.push(useCapture(action).getValue());
 				return undefined;
 			}
 
@@ -575,9 +575,9 @@ describe("useCapture", () => {
 			expect({
 				claim: token.claim(),
 				currentDuration: token.currentDuration(),
-				getState: token.getState(),
+				getValue: token.getValue(),
 				pressed: token.pressed(),
-			}).toStrictEqual({ claim: false, currentDuration: 0, getState: false, pressed: false });
+			}).toStrictEqual({ claim: false, currentDuration: 0, getValue: false, pressed: false });
 			expect(unmount).never.toThrow();
 		});
 
@@ -933,7 +933,7 @@ describe("useCapture", () => {
 					canceled: token.canceled(),
 					claim: token.claim(),
 					currentDuration: token.currentDuration(),
-					getState: token.getState(),
+					getValue: token.getValue(),
 					justPressed: token.justPressed(),
 					justReleased: token.justReleased(),
 					ongoing: token.ongoing(),
@@ -955,7 +955,7 @@ describe("useCapture", () => {
 				canceled: false,
 				claim: false,
 				currentDuration: 0,
-				getState: false,
+				getValue: false,
 				justPressed: false,
 				justReleased: false,
 				ongoing: false,
@@ -996,10 +996,10 @@ describe("useCapture", () => {
 						axisBecameInactive: throttle.axisBecameInactive(),
 						direction2d: move.direction2d(),
 						position2d: look.position2d(),
-						stateAxis1d: throttle.getState(),
-						stateAxis3d: fly.getState(),
-						stateDirection2d: move.getState(),
-						statePosition2d: look.getState(),
+						valueAxis1d: throttle.getValue(),
+						valueAxis3d: fly.getValue(),
+						valueDirection2d: move.getValue(),
+						valuePosition2d: look.getValue(),
 					});
 				}
 
@@ -1023,10 +1023,10 @@ describe("useCapture", () => {
 				axisBecameInactive: false,
 				direction2d: Vector2.zero,
 				position2d: Vector2.zero,
-				stateAxis1d: 0,
-				stateAxis3d: Vector3.zero,
-				stateDirection2d: Vector2.zero,
-				statePosition2d: Vector2.zero,
+				valueAxis1d: 0,
+				valueAxis3d: Vector3.zero,
+				valueDirection2d: Vector2.zero,
+				valuePosition2d: Vector2.zero,
 			});
 			expect(reads.entries()[1]).toStrictEqual({
 				axis1d: 0.75,
@@ -1035,10 +1035,10 @@ describe("useCapture", () => {
 				axisBecameInactive: false,
 				direction2d: new Vector2(1, 0),
 				position2d: new Vector2(4, 2),
-				stateAxis1d: 0.75,
-				stateAxis3d: new Vector3(1, 0, 0),
-				stateDirection2d: new Vector2(1, 0),
-				statePosition2d: new Vector2(4, 2),
+				valueAxis1d: 0.75,
+				valueAxis3d: new Vector3(1, 0, 0),
+				valueDirection2d: new Vector2(1, 0),
+				valuePosition2d: new Vector2(4, 2),
 			});
 		});
 
@@ -1053,7 +1053,7 @@ describe("useCapture", () => {
 			expect({
 				canceled: token.canceled(),
 				currentDuration: token.currentDuration(),
-				getState: token.getState(),
+				getValue: token.getValue(),
 				justPressed: token.justPressed(),
 				justReleased: token.justReleased(),
 				ongoing: token.ongoing(),
@@ -1063,7 +1063,7 @@ describe("useCapture", () => {
 			}).toStrictEqual({
 				canceled: false,
 				currentDuration: FRAME_TIME,
-				getState: true,
+				getValue: true,
 				justPressed: true,
 				justReleased: false,
 				ongoing: false,
