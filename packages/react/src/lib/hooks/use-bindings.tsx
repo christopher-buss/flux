@@ -3,8 +3,7 @@ import { useMemo } from "@rbxts/react";
 
 import { hasInput } from "../flux/has-input";
 import type { FluxContextValue } from "../flux/source-types";
-import { useCachedSnapshot } from "../store/snapshot";
-import { useSyncExternalStore } from "../store/use-sync-external-store";
+import { useCachedStore } from "../store/use-cached-store";
 
 /**
  * What `useBindings` reads.
@@ -81,7 +80,7 @@ export function createUseBindings<
 			};
 		}, [core, handle, action, platform]);
 
-		return useSyncExternalStore(subscribe, useCachedSnapshot(readBindings, hasSameBindings));
+		return useCachedStore(subscribe, readBindings, hasSameBindings);
 	}
 
 	return useBindings;

@@ -3,7 +3,7 @@ import { useMemo } from "@rbxts/react";
 
 import { hasInput } from "../flux/has-input";
 import type { FluxContextValue } from "../flux/source-types";
-import { useCachedSnapshot } from "../store/snapshot";
+import { useCachedStore } from "../store/use-cached-store";
 import { useSyncExternalStore } from "../store/use-sync-external-store";
 
 /**
@@ -122,7 +122,7 @@ export function createUseInputContext<
 			};
 		}, [core, handle, context]);
 
-		return useSyncExternalStore(subscribe, useCachedSnapshot(readInfo, isSameInfo));
+		return useCachedStore(subscribe, readInfo, isSameInfo);
 	}
 
 	return useInputContext;

@@ -60,6 +60,44 @@ function selectInteract(state: TestActionState): boolean {
 	return state.pressed("interact");
 }
 
+function renderLateProbe(
+	{ core, FluxProvider, JumpProbe, updateAndFlush }: ReturnType<typeof createActionHook>,
+	late: InputHandle,
+) {
+	const { queryByText } = render(
+		<FluxProvider handle={late}>
+			<JumpProbe label="late" />
+		</FluxProvider>,
+	);
+
+	return {
+		queryByText,
+		registerAndPress: () => {
+			core.registerAs({
+				contexts: ["gameplay"],
+				handle: late,
+				parent: new Instance("Folder"),
+			});
+			core.simulateAction({ action: "jump", handle: late, value: true });
+			updateAndFlush();
+		},
+	};
+}
+
+function renderPressedJump() {
+	const flux = createActionHook();
+	const { core, FluxProvider, handle, JumpProbe, updateAndFlush } = flux;
+	const { queryByText } = render(
+		<FluxProvider>
+			<JumpProbe label="jump" />
+		</FluxProvider>,
+	);
+	core.simulateAction({ action: "jump", handle, value: true });
+	updateAndFlush();
+
+	return { ...flux, queryByText };
+}
+
 function Tail(): React.ReactNode {
 	unstable_yieldValue("tail");
 	return undefined;
@@ -426,24 +464,12 @@ describe("useAction", () => {
 		it("should read the real input after a later registration", () => {
 			expect.assertions(2);
 
-			const { core, endHandle, FluxProvider, JumpProbe, updateAndFlush } = createActionHook();
-			const late = endHandle();
-
-			const { queryByText } = render(
-				<FluxProvider handle={late}>
-					<JumpProbe label="late" />
-				</FluxProvider>,
-			);
+			const flux = createActionHook();
+			const { queryByText, registerAndPress } = renderLateProbe(flux, flux.endHandle());
 
 			expect(queryByText("late:false")).toBeDefined();
 
-			core.registerAs({
-				contexts: ["gameplay"],
-				handle: late,
-				parent: new Instance("Folder"),
-			});
-			core.simulateAction({ action: "jump", handle: late, value: true });
-			updateAndFlush();
+			registerAndPress();
 
 			expect(queryByText("late:true")).toBeDefined();
 		});
@@ -537,24 +563,14 @@ describe("useAction", () => {
 		it("should read no input in production until it is registered", () => {
 			expect.assertions(2);
 
-			const { core, FluxProvider, JumpProbe, updateAndFlush } = createActionHook();
-			const late = fromAny<InputHandle, number>(999);
-
-			const { queryByText } = render(
-				<FluxProvider handle={late}>
-					<JumpProbe label="late" />
-				</FluxProvider>,
+			const { queryByText, registerAndPress } = renderLateProbe(
+				createActionHook(),
+				fromAny(999),
 			);
 
 			expect(queryByText("late:false")).toBeDefined();
 
-			core.registerAs({
-				contexts: ["gameplay"],
-				handle: late,
-				parent: new Instance("Folder"),
-			});
-			core.simulateAction({ action: "jump", handle: late, value: true });
-			updateAndFlush();
+			registerAndPress();
 
 			expect(queryByText("late:true")).toBeDefined();
 		});
@@ -666,16 +682,7 @@ describe("useAction", () => {
 		it("should render a claimed action as inert", () => {
 			expect.assertions(2);
 
-			const { core, flush, FluxProvider, handle, JumpProbe, updateAndFlush } =
-				createActionHook();
-
-			const { queryByText } = render(
-				<FluxProvider>
-					<JumpProbe label="jump" />
-				</FluxProvider>,
-			);
-			core.simulateAction({ action: "jump", handle, value: true });
-			updateAndFlush();
+			const { core, flush, handle, queryByText } = renderPressedJump();
 
 			expect(queryByText("jump:true")).toBeDefined();
 
@@ -688,15 +695,7 @@ describe("useAction", () => {
 		it("should clear gameplay bindings when a sinking ui context is active", () => {
 			expect.assertions(2);
 
-			const { core, FluxProvider, handle, JumpProbe, updateAndFlush } = createActionHook();
-
-			const { queryByText } = render(
-				<FluxProvider>
-					<JumpProbe label="jump" />
-				</FluxProvider>,
-			);
-			core.simulateAction({ action: "jump", handle, value: true });
-			updateAndFlush();
+			const { core, handle, queryByText, updateAndFlush } = renderPressedJump();
 
 			expect(queryByText("jump:true")).toBeDefined();
 

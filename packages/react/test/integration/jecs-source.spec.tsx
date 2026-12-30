@@ -33,6 +33,26 @@ function createEntityApp() {
 	};
 }
 
+function renderCapturedJump() {
+	const app = createEntityApp();
+	const { core, entity, flux, pressJump } = app;
+	const { FluxProvider, useCapture, useCaptureAction } = flux;
+
+	function Probe(): React.ReactNode {
+		const isJumping = useCaptureAction(useCapture("jump"), (token) => token.pressed());
+		return <textlabel Text={`captured:${isJumping}`} />;
+	}
+
+	const { queryByText } = render(
+		<FluxProvider core={core} handle={entity}>
+			<Probe />
+		</FluxProvider>,
+	);
+	pressJump();
+
+	return { ...app, queryByText };
+}
+
 describe("a provider with a Jecs source", () => {
 	it("should read the action state of the provider's entity", () => {
 		expect.assertions(2);
@@ -118,20 +138,7 @@ describe("a provider with a Jecs source", () => {
 	it("should capture an action on the provider's entity and show it", () => {
 		expect.assertions(2);
 
-		const { core, entity, flux, pressJump } = createEntityApp();
-		const { FluxProvider, useCapture, useCaptureAction } = flux;
-
-		function Probe(): React.ReactNode {
-			const isJumping = useCaptureAction(useCapture("jump"), (token) => token.pressed());
-			return <textlabel Text={`captured:${isJumping}`} />;
-		}
-
-		const { queryByText } = render(
-			<FluxProvider core={core} handle={entity}>
-				<Probe />
-			</FluxProvider>,
-		);
-		pressJump();
+		const { core, entity, queryByText } = renderCapturedJump();
 
 		expect(core.getState(entity).pressed("jump")).toBeFalse();
 		expect(queryByText("captured:true")).toBeDefined();
@@ -182,30 +189,17 @@ describe("a provider with a Jecs source", () => {
 	it("should capture again after the entity is registered again", () => {
 		expect.assertions(4);
 
-		const { core, entity, flux, pressJump } = createEntityApp();
-		const { flush, FluxProvider, useCapture, useCaptureAction } = flux;
-
-		function Probe(): React.ReactNode {
-			const isJumping = useCaptureAction(useCapture("jump"), (token) => token.pressed());
-			return <textlabel Text={`captured:${isJumping}`} />;
-		}
-
-		const { queryByText } = render(
-			<FluxProvider core={core} handle={entity}>
-				<Probe />
-			</FluxProvider>,
-		);
-		pressJump();
+		const { core, entity, flux, pressJump, queryByText } = renderCapturedJump();
 
 		expect(queryByText("captured:true")).toBeDefined();
 
 		core.unregister(entity);
-		act(flush);
+		act(flux.flush);
 
 		expect(queryByText("captured:false")).toBeDefined();
 
 		core.register({ contexts: ["gameplay"], handle: entity, parent: new Instance("Folder") });
-		act(flush);
+		act(flux.flush);
 		pressJump();
 
 		expect(queryByText("captured:true")).toBeDefined();
