@@ -55,7 +55,7 @@
 	"devDependencies": {
 		"@flux/test-utils": "workspace:*",
 		"@isentinel/jest-roblox": "0.5.2",
-		"@rbxts/compiler-types": "git+https://github.com/roblox-ts/compiler-types.git#e3804edca1f6093cc19a76263ed9f05935fa2af4",
+		"@rbxts/compiler-types": "npm:@rbxts/sloptor-types@3.1.0",
 		"@rbxts/flux": "workspace:*",
 		"@rbxts/flux-jecs": "workspace:*",
 		"@rbxts/jecs": "1.0.15",

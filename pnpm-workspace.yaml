@@ -16,11 +16,10 @@ overrides:
 patchedDependencies:
   "@rbxts-js/react-testing-library-lua@12.3.4-ts.3": >-
     patches/@rbxts-js/react-testing-library-lua/react-testing-library-lua@12.3.4-ts.3.patch
-  "@rbxts/compiler-types@3.0.0-types.0": >-
-    patches/@rbxts/compiler-types/compiler-types@3.0.0-types.0.patch
+  "@rbxts/sloptor-types@3.1.0": patches/@rbxts/sloptor-types/sloptor-types@3.1.0.patch
 
 packageExtensions:
-  "@rbxts/compiler-types":
+  "@rbxts/sloptor-types":
     peerDependencies:
       "@rbxts/types": "*"
 
@@ -31,6 +30,7 @@ minimumReleaseAgeExclude:
   - "@rbxts/jest-globals@3.21.0-ts.1"
   - "@rbxts/jest-matcher-utils@3.21.0-ts.1"
   - "@rbxts/pretty-format@3.21.0-ts.1"
+  - "@rbxts/sloptor-types@3.1.0"
   - "@rbxts-js/*"
   - "@tsrs/darwin-arm64@7.1.0"
   - "@tsrs/darwin-x64@7.1.0"
