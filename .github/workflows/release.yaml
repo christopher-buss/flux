@@ -87,6 +87,14 @@ jobs:
             index=$((index + 1))
           done
 
+      - name: Write the Luau package
+        run: |
+          mkdir -p release/luau/dist
+          cp packages/core/pkg.luau release/luau
+          cp LICENSE packages/core/dist/init.luau release/luau/dist
+          sed "s#](../../#](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/#g" \
+            packages/core/README.md > release/luau/README.md
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packages
@@ -150,6 +158,32 @@ jobs:
               pnpm publish "$tarball" --access public --provenance --no-git-checks
             fi
           done
+
+      - name: Tag the Luau package
+        run: |
+          tag="luau-$TAG"
+          contents=()
+          for file in README.md dist/LICENSE dist/init.luau pkg.luau; do
+            contents+=(--rawfile "$file" "release/luau/$file")
+          done
+          tree="$(jq -n "${contents[@]}" '
+            {tree: [$ARGS.named | to_entries[] | {
+              path: .key, mode: "100644", type: "blob", content: .value
+            }]}
+          ' | gh api "repos/$GH_REPO/git/trees" --input - --jq .sha)"
+          tagged="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" \
+            --jq ".[] | select(.ref == \"refs/tags/$tag\") | .object.sha")"
+          if [[ -z "$tagged" ]]; then
+            commit="$(gh api "repos/$GH_REPO/git/commits" \
+              -f message="chore: release $TAG for luau" -f tree="$tree" --jq .sha)"
+            gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$commit"
+            exit
+          fi
+          released="$(gh api "repos/$GH_REPO/git/commits/$tagged" --jq .tree.sha)"
+          if [[ "$released" != "$tree" ]]; then
+            echo "::error::The tag $tag has other files than this release."
+            exit 1
+          fi
 
       - if: ${{ steps.found.outputs.draft != 'false' }}
         name: Publish the GitHub release

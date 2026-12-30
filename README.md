@@ -28,6 +28,8 @@ npm install @rbxts/flux
 The packages need roblox-ts 3 or later. `@rbxts/flux-jecs` and
 `@rbxts/flux-react` also need the packages that their README names.
 
+For Luau, you can also install [`@rbxts/flux`](packages/core/) with LPM.
+
 ## Quick start
 
 ```ts

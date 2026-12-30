@@ -25,6 +25,69 @@ The terms are in the [Flux glossary](../../GLOSSARY.md).
 npm install @rbxts/flux
 ```
 
+### Install with LPM
+
+To use the package from Luau, install it with LPM, the package manager in
+[Lute](https://github.com/luau-lang/lute). You need a Lute nightly of 2026-11-17
+or later, or the first stable version after it.
+
+1. Add the package to your `pkg.luau`:
+
+   ```luau
+   return {
+   	package = {
+   		dependencies = {
+   			flux = {
+   				sourceKind = "github",
+   				source = "https://github.com/christopher-buss/flux",
+   				rev = "luau-v<version>",
+   			},
+   		},
+   	},
+   }
+   ```
+
+2. Run `lute pkg install --vendor`.
+3. In your Rojo project, add `"flux": { "$path": ".lpm/flux@luau-v<version>" }`
+   to `ReplicatedStorage.Packages`, with the same version.
+
+The rest of this README uses TypeScript. In Luau, make a core with
+`FluxCore.new` and call its methods with a colon:
+
+```luau
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local flux = require(ReplicatedStorage.Packages.flux)
+
+local actions = flux.defineActions({
+	jump = flux.bool(),
+	move = flux.direction2d({ modifiers = { flux.deadZone(0.1) } }),
+})
+
+local contexts = flux.defineContexts({
+	gameplay = {
+		bindings = {
+			jump = { Enum.KeyCode.Space, Enum.KeyCode.ButtonA },
+			move = { Enum.KeyCode.Thumbstick1 },
+		},
+	},
+})
+
+local core = flux.FluxCore.new({ actions = actions, contexts = contexts })
+local handle = core:register({ contexts = { "gameplay" }, parent = Players.LocalPlayer })
+local input = core:getState(handle)
+
+RunService.PreSimulation:Connect(function(deltaTime)
+	core:update(deltaTime)
+
+	if input:justPressed("jump") then
+		print("jump")
+	end
+end)
+```
+
 ## Define actions
 
 An action says what the player wants to do and which type of value it gives. It
