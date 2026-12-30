@@ -12,13 +12,7 @@
 		"declarationMap": true,
 		"downlevelIteration": null,
 		"outDir": "${configDir}/out-tsc/test",
-		"isolatedDeclarations": true,
-		"plugins": [
-			{
-				"name": "ts-plugin-sort-import-suggestions",
-				"moveDownPatterns": ["@rbxts"]
-			}
-		]
+		"isolatedDeclarations": true
 	},
 	"include": [
 		"${configDir}/src/**/*.spec.ts",

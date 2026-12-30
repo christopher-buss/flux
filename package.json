@@ -24,7 +24,6 @@
 		"eslint-plugin-n": "18.5.0",
 		"oxlint": "1.96.0",
 		"oxlint-tsgolint": "7.0.2009",
-		"ts-plugin-sort-import-suggestions": "1.0.4",
 		"typescript": "6.0.3"
 	},
 	"engines": {
