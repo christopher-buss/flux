@@ -28,6 +28,15 @@ interface _G extends Map<defined, unknown> {
 	__DEV__: boolean;
 }
 
+/**
+ * Creates an empty userdata value.
+ *
+ * @param addMetatable - When true, the value gets a metatable that
+ *   `getmetatable` returns and the caller can fill.
+ * @returns The new userdata, which is equal only to itself.
+ */
+declare function newproxy(addMetatable?: boolean): symbol;
+
 /** Makes sets of capabilities; `@rbxts/types` holds only its type. */
 declare const SecurityCapabilities: SecurityCapabilitiesConstructor;
 
