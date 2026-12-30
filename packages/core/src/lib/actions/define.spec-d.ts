@@ -21,54 +21,56 @@ const actions = defineActions({
 	move: direction2d(),
 });
 
-describe("defineActions", () => {
-	it("should preserve literal type on ActionConfig", () => {
-		expectTypeOf(actions.jump).toEqualTypeOf<ActionConfig<"Bool">>();
-		expectTypeOf(actions.move).toEqualTypeOf<ActionConfig<"Direction2D">>();
-		expectTypeOf(actions.climb).toEqualTypeOf<ActionConfig<"Direction1D">>();
-		expectTypeOf(actions.fly).toEqualTypeOf<ActionConfig<"Direction3D">>();
-		expectTypeOf(actions.aim).toEqualTypeOf<ActionConfig<"ViewportPosition">>();
-	});
-});
-
-describe("convenience wrappers", () => {
-	it("should produce correct ActionConfig types", () => {
-		expectTypeOf(bool()).toEqualTypeOf<ActionConfig<"Bool">>();
-		expectTypeOf(direction1d()).toEqualTypeOf<ActionConfig<"Direction1D">>();
-		expectTypeOf(direction2d()).toEqualTypeOf<ActionConfig<"Direction2D">>();
-		expectTypeOf(direction3d()).toEqualTypeOf<ActionConfig<"Direction3D">>();
-		expectTypeOf(position2d()).toEqualTypeOf<ActionConfig<"ViewportPosition">>();
-	});
-});
-
-describe("type extractors", () => {
-	it("should extract BoolActions", () => {
-		expectTypeOf<BoolActions<typeof actions>>().toEqualTypeOf<"jump">();
+describe("define", () => {
+	describe("defineActions", () => {
+		it("should preserve literal type on ActionConfig", () => {
+			expectTypeOf(actions.jump).toEqualTypeOf<ActionConfig<"Bool">>();
+			expectTypeOf(actions.move).toEqualTypeOf<ActionConfig<"Direction2D">>();
+			expectTypeOf(actions.climb).toEqualTypeOf<ActionConfig<"Direction1D">>();
+			expectTypeOf(actions.fly).toEqualTypeOf<ActionConfig<"Direction3D">>();
+			expectTypeOf(actions.aim).toEqualTypeOf<ActionConfig<"ViewportPosition">>();
+		});
 	});
 
-	it("should extract Direction1dActions", () => {
-		expectTypeOf<Direction1dActions<typeof actions>>().toEqualTypeOf<"climb">();
+	describe("convenience wrappers", () => {
+		it("should produce correct ActionConfig types", () => {
+			expectTypeOf(bool()).toEqualTypeOf<ActionConfig<"Bool">>();
+			expectTypeOf(direction1d()).toEqualTypeOf<ActionConfig<"Direction1D">>();
+			expectTypeOf(direction2d()).toEqualTypeOf<ActionConfig<"Direction2D">>();
+			expectTypeOf(direction3d()).toEqualTypeOf<ActionConfig<"Direction3D">>();
+			expectTypeOf(position2d()).toEqualTypeOf<ActionConfig<"ViewportPosition">>();
+		});
 	});
 
-	it("should extract Direction2dActions", () => {
-		expectTypeOf<Direction2dActions<typeof actions>>().toEqualTypeOf<"move">();
-	});
+	describe("type extractors", () => {
+		it("should extract BoolActions", () => {
+			expectTypeOf<BoolActions<typeof actions>>().toEqualTypeOf<"jump">();
+		});
 
-	it("should extract Direction3dActions", () => {
-		expectTypeOf<Direction3dActions<typeof actions>>().toEqualTypeOf<"fly">();
-	});
+		it("should extract Direction1dActions", () => {
+			expectTypeOf<Direction1dActions<typeof actions>>().toEqualTypeOf<"climb">();
+		});
 
-	it("should extract ViewportPositionActions", () => {
-		expectTypeOf<ViewportPositionActions<typeof actions>>().toEqualTypeOf<"aim">();
-	});
+		it("should extract Direction2dActions", () => {
+			expectTypeOf<Direction2dActions<typeof actions>>().toEqualTypeOf<"move">();
+		});
 
-	it("should extract AxisActions as union of direction types", () => {
-		expectTypeOf<AxisActions<typeof actions>>().toEqualTypeOf<"climb" | "fly" | "move">();
-	});
+		it("should extract Direction3dActions", () => {
+			expectTypeOf<Direction3dActions<typeof actions>>().toEqualTypeOf<"fly">();
+		});
 
-	it("should extract AllActions as union of all action names", () => {
-		expectTypeOf<AllActions<typeof actions>>().toEqualTypeOf<
-			"aim" | "climb" | "fly" | "jump" | "move"
-		>();
+		it("should extract ViewportPositionActions", () => {
+			expectTypeOf<ViewportPositionActions<typeof actions>>().toEqualTypeOf<"aim">();
+		});
+
+		it("should extract AxisActions as union of direction types", () => {
+			expectTypeOf<AxisActions<typeof actions>>().toEqualTypeOf<"climb" | "fly" | "move">();
+		});
+
+		it("should extract AllActions as union of all action names", () => {
+			expectTypeOf<AllActions<typeof actions>>().toEqualTypeOf<
+				"aim" | "climb" | "fly" | "jump" | "move"
+			>();
+		});
 	});
 });
