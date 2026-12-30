@@ -27,3 +27,12 @@ interface _G extends Map<defined, unknown> {
 	/** Enable dev mode. */
 	__DEV__: boolean;
 }
+
+/** Makes sets of capabilities; `@rbxts/types` holds only its type. */
+declare const SecurityCapabilities: SecurityCapabilitiesConstructor;
+
+/** Adds the acoustic field to `PhysicalProperties`. */
+interface PhysicalProperties {
+	/** How much of a sound the material absorbs. */
+	readonly AcousticAbsorption: number;
+}
