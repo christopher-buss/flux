@@ -34,8 +34,8 @@ function createPlayer(): TestPlayer {
 
 	return {
 		playFrame({ charge, move }) {
-			core.simulateAction(handle, { action: "charge", state: charge });
-			core.simulateAction(handle, { action: "move", state: move });
+			core.simulateAction(handle, { action: "charge", value: charge });
+			core.simulateAction(handle, { action: "move", value: move });
 			core.update(FRAME_TIME);
 		},
 		state: core.getState(handle),

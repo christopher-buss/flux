@@ -87,7 +87,7 @@ function createCaptureHook() {
 		},
 		setInput: (input: Partial<Record<"interact" | "jump", boolean>>) => {
 			for (const [action, isDown] of pairs(input)) {
-				core.simulateAction(handle, { action, state: isDown });
+				core.simulateAction(handle, { action, value: isDown });
 			}
 
 			core.update(FRAME_TIME);
@@ -538,8 +538,8 @@ describe("useCapture", () => {
 					<Probe />
 				</FluxProvider>,
 			);
-			core.simulateAction(handle, { action: "jump", state: true });
-			core.simulateAction(explicitHandle, { action: "jump", state: true });
+			core.simulateAction(handle, { action: "jump", value: true });
+			core.simulateAction(explicitHandle, { action: "jump", value: true });
 			core.update(FRAME_TIME);
 			const explicitState = core.getState(explicitHandle);
 
@@ -753,7 +753,7 @@ describe("useCapture", () => {
 
 			registerAs(late);
 			flush();
-			core.simulateAction(late, { action: "jump", state: true });
+			core.simulateAction(late, { action: "jump", value: true });
 			core.update(FRAME_TIME);
 
 			expect(getToken().pressed()).toBeTrue();
@@ -988,10 +988,10 @@ describe("useCapture", () => {
 			const reads = makeLog<Record<string, boolean | number | Vector2 | Vector3>>();
 
 			function pushAxes(): void {
-				core.simulateAction(handle, { action: "throttle", state: 0.75 });
-				core.simulateAction(handle, { action: "move", state: new Vector2(1, 0) });
-				core.simulateAction(handle, { action: "fly", state: new Vector3(1, 0, 0) });
-				core.simulateAction(handle, { action: "look", state: new Vector2(4, 2) });
+				core.simulateAction(handle, { action: "throttle", value: 0.75 });
+				core.simulateAction(handle, { action: "move", value: new Vector2(1, 0) });
+				core.simulateAction(handle, { action: "fly", value: new Vector3(1, 0, 0) });
+				core.simulateAction(handle, { action: "look", value: new Vector2(4, 2) });
 				core.update(FRAME_TIME);
 			}
 
@@ -1097,12 +1097,12 @@ describe("useCapture", () => {
 
 			const { captureToken, core, handle } = createCaptureHook();
 			const token = captureToken("charge");
-			core.simulateAction(handle, { action: "charge", state: true });
+			core.simulateAction(handle, { action: "charge", value: true });
 			core.update(0.2);
 
 			expect(token.ongoing()).toBeTrue();
 
-			core.simulateAction(handle, { action: "charge", state: true });
+			core.simulateAction(handle, { action: "charge", value: true });
 			core.update(HOLD_THRESHOLD);
 
 			expect(token.previousDuration()).toBeCloseTo(0.2);
@@ -1113,12 +1113,12 @@ describe("useCapture", () => {
 
 			const { captureToken, core, handle } = createCaptureHook();
 			const token = captureToken("throttle");
-			core.simulateAction(handle, { action: "throttle", state: 0.75 });
+			core.simulateAction(handle, { action: "throttle", value: 0.75 });
 			core.update(FRAME_TIME);
 
 			expect(token.claim()).toBeTrue();
 
-			core.simulateAction(handle, { action: "throttle", state: 0 });
+			core.simulateAction(handle, { action: "throttle", value: 0 });
 			core.update(FRAME_TIME);
 
 			expect(token.axisBecameInactive()).toBeTrue();
@@ -1211,7 +1211,7 @@ describe("useCaptureAction", () => {
 		expect(counter.get()).toBe(1);
 
 		for (const _ of $range(1, 4)) {
-			core.simulateAction(handle, { action: "jump", state: true });
+			core.simulateAction(handle, { action: "jump", value: true });
 			updateAndFlush();
 		}
 
@@ -1219,7 +1219,7 @@ describe("useCaptureAction", () => {
 		expect(counter.get()).toBe(2);
 
 		unmount();
-		core.simulateAction(handle, { action: "jump", state: false });
+		core.simulateAction(handle, { action: "jump", value: false });
 		updateAndFlush();
 
 		expect(counter.get()).toBe(2);

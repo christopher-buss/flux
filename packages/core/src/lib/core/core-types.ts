@@ -115,7 +115,7 @@ export interface SimulateActionOptions<Actions extends ActionMap, A extends AllA
 	/** The action to simulate. */
 	readonly action: A;
 	/** The value to inject, matching the action's type. */
-	readonly state: ActionValue<Actions, A>;
+	readonly value: ActionValue<Actions, A>;
 }
 
 /**

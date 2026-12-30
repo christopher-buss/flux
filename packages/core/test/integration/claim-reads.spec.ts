@@ -20,7 +20,7 @@ function didConsumeJump(state: ActionState<typeof actions>): boolean {
 function pressJump() {
 	const core = new FluxCore({ actions, contexts });
 	const handle = core.register({ contexts: ["gameplay"], parent: new Instance("Folder") });
-	core.simulateAction(handle, { action: "jump", state: true });
+	core.simulateAction(handle, { action: "jump", value: true });
 	core.update(FRAME_TIME);
 
 	return { core, handle, state: core.getState(handle) };
@@ -47,7 +47,7 @@ describe("claim-aware reads", () => {
 
 		expect(state.pressed("jump")).toBeFalse();
 
-		core.simulateAction(handle, { action: "jump", state: true });
+		core.simulateAction(handle, { action: "jump", value: true });
 		core.update(FRAME_TIME);
 
 		expect(state.pressed("jump")).toBeTrue();
@@ -63,7 +63,7 @@ describe("claim-aware reads", () => {
 
 		expect(state.isClaimed("jump")).toBeTrue();
 
-		core.simulateAction(handle, { action: "jump", state: true });
+		core.simulateAction(handle, { action: "jump", value: true });
 		core.update(FRAME_TIME);
 
 		expect(state.isClaimed("jump")).toBeFalse();

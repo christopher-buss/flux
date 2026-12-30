@@ -164,9 +164,9 @@ describe("FluxJecs", () => {
 				[entity: Entity, options: SimulateActionOptions<typeof actions, "jump">]
 			>();
 			expectTypeOf<
-				Parameters<typeof flux.simulateAction<"move">>[1]["state"]
+				Parameters<typeof flux.simulateAction<"move">>[1]["value"]
 			>().toEqualTypeOf<Vector2>();
-			expectTypeOf<{ action: "jump"; state: Vector2 }>().not.toExtend<
+			expectTypeOf<{ action: "jump"; value: Vector2 }>().not.toExtend<
 				Parameters<typeof flux.simulateAction<"jump">>[1]
 			>();
 		});

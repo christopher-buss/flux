@@ -34,7 +34,7 @@ const contexts = defineContexts({
 function createMovingCore() {
 	const core = new FluxCore({ actions, contexts });
 	const handle = core.register({ contexts: ["gameplay"], parent: new Instance("Folder") });
-	core.simulateAction(handle, { action: "move", state: new Vector2(1, 0) });
+	core.simulateAction(handle, { action: "move", value: new Vector2(1, 0) });
 	core.update(FRAME_TIME);
 	return { core, handle };
 }
@@ -42,7 +42,7 @@ function createMovingCore() {
 function createJumpingCore() {
 	const core = new FluxCore({ actions, contexts });
 	const handle = core.register({ contexts: ["gameplay"], parent: new Instance("Folder") });
-	core.simulateAction(handle, { action: "jump", state: true });
+	core.simulateAction(handle, { action: "jump", value: true });
 	core.update(FRAME_TIME);
 	return { core, handle };
 }
@@ -60,7 +60,7 @@ describe("frame transitions", () => {
 		expect.assertions(1);
 
 		const { core, handle } = createJumpingCore();
-		core.simulateAction(handle, { action: "jump", state: true });
+		core.simulateAction(handle, { action: "jump", value: true });
 		core.update(FRAME_TIME);
 
 		expect(core.getState(handle).justPressed("jump")).toBeFalse();
@@ -80,12 +80,12 @@ describe("frame transitions", () => {
 
 		const core = new FluxCore({ actions, contexts });
 		const handle = core.register({ contexts: ["gameplay"], parent: new Instance("Folder") });
-		core.simulateAction(handle, { action: "holdJump", state: true });
+		core.simulateAction(handle, { action: "holdJump", value: true });
 		core.update(0.1);
 
 		expect(core.getState(handle).justPressed("holdJump")).toBeFalse();
 
-		core.simulateAction(handle, { action: "holdJump", state: true });
+		core.simulateAction(handle, { action: "holdJump", value: true });
 		core.update(0.5);
 
 		expect(core.getState(handle).justPressed("holdJump")).toBeTrue();

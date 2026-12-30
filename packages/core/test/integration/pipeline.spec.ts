@@ -37,7 +37,7 @@ const contexts = defineContexts({
 function readAfterUpdate(action: keyof typeof actions, value: number) {
 	const core = new FluxCore({ actions, contexts });
 	const handle = core.register({ contexts: ["vehicle"], parent: new Instance("Folder") });
-	core.simulateAction(handle, { action, state: value });
+	core.simulateAction(handle, { action, value });
 	core.update(0.6);
 	const state = core.getState(handle);
 	return { isTriggered: state.triggered(action), value: state.axis1d(action) };

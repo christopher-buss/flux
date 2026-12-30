@@ -50,8 +50,8 @@ function pressBothActions(
 			</FluxProvider>,
 		);
 	});
-	core.simulateAction(handle, { action: "interact", state: true });
-	core.simulateAction(handle, { action: "jump", state: true });
+	core.simulateAction(handle, { action: "interact", value: true });
+	core.simulateAction(handle, { action: "jump", value: true });
 	core.update(FRAME_TIME);
 	flush();
 	act(() => {});
@@ -123,7 +123,7 @@ describe("flush batching", () => {
 		act(() => {
 			root.render(<App />);
 		});
-		core.simulateAction(handle, { action: "jump", state: true });
+		core.simulateAction(handle, { action: "jump", value: true });
 		core.addContext(handle, "menu");
 		core.update(FRAME_TIME);
 		flush();

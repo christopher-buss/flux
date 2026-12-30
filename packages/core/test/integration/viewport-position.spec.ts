@@ -30,7 +30,7 @@ describe("viewport position", () => {
 				contexts: ["gameplay"],
 				parent: new Instance("Folder"),
 			});
-			core.simulateAction(handle, { action: "aim", state: position });
+			core.simulateAction(handle, { action: "aim", value: position });
 			core.update(0.25);
 
 			expect(core.getState(handle).triggered("aim")).toBeTrue();

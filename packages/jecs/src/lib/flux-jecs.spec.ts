@@ -85,7 +85,7 @@ describe("fluxJecs", () => {
 		expect(world.has(entity, flux.contexts.gameplay)).toBeTrue();
 		expect(flux.getState(entity).pressed("jump")).toBeFalse();
 
-		flux.simulateAction(entity, { action: "jump", state: true });
+		flux.simulateAction(entity, { action: "jump", value: true });
 		flux.update(FRAME_TIME);
 
 		expect(flux.getState(entity).pressed("jump")).toBeTrue();
@@ -164,7 +164,7 @@ describe("fluxJecs", () => {
 			expect.assertions(2);
 
 			const { entity, flux, world } = registerEntity();
-			flux.simulateAction(entity, { action: "jump", state: true });
+			flux.simulateAction(entity, { action: "jump", value: true });
 			flux.update(FRAME_TIME);
 
 			const state = world.get(entity, flux.ActionState);
@@ -487,7 +487,7 @@ describe("fluxJecs", () => {
 			const survivor = world.entity();
 			for (const entity of [doomed, survivor]) {
 				flux.register(entity, { contexts: ["gameplay"], parent: new Instance("Folder") });
-				flux.simulateAction(entity, { action: "jump", state: true });
+				flux.simulateAction(entity, { action: "jump", value: true });
 			}
 
 			expect(() => {

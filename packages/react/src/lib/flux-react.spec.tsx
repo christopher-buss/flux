@@ -73,8 +73,8 @@ describe("fluxReact", () => {
 			),
 		).toBeDefined();
 
-		core.simulateAction(handle, { action: "jump", state: true });
-		core.simulateAction(handle, { action: "interact", state: true });
+		core.simulateAction(handle, { action: "jump", value: true });
+		core.simulateAction(handle, { action: "interact", value: true });
 		core.addContext(handle, "menu");
 		core.update(FRAME_TIME);
 		flux.flush();
@@ -105,7 +105,7 @@ describe("fluxReact", () => {
 
 		expect(queryByText("jump=false")).toBeDefined();
 
-		core.simulateAction(handle, { action: "jump", state: true });
+		core.simulateAction(handle, { action: "jump", value: true });
 		core.update(FRAME_TIME);
 		flush();
 

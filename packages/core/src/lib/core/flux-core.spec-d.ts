@@ -214,18 +214,18 @@ describe("FluxCore", () => {
 	describe("simulateAction", () => {
 		it("should accept valid action names and matching values", () => {
 			expectTypeOf<Parameters<typeof core.simulateAction<"jump">>>().toEqualTypeOf<
-				[handle: InputHandle, options: { readonly action: "jump"; readonly state: boolean }]
+				[handle: InputHandle, options: { readonly action: "jump"; readonly value: boolean }]
 			>();
 			expectTypeOf<Parameters<typeof core.simulateAction<"move">>>().toEqualTypeOf<
-				[handle: InputHandle, options: { readonly action: "move"; readonly state: Vector2 }]
+				[handle: InputHandle, options: { readonly action: "move"; readonly value: Vector2 }]
 			>();
 		});
 
 		it("should reject a value of another action type", () => {
-			expectTypeOf<{ action: "jump"; state: Vector2 }>().not.toExtend<
+			expectTypeOf<{ action: "jump"; value: Vector2 }>().not.toExtend<
 				Parameters<typeof core.simulateAction<"jump">>[1]
 			>();
-			expectTypeOf<{ action: "move"; state: boolean }>().not.toExtend<
+			expectTypeOf<{ action: "move"; value: boolean }>().not.toExtend<
 				Parameters<typeof core.simulateAction<"move">>[1]
 			>();
 		});

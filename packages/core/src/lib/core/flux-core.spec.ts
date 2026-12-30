@@ -340,7 +340,7 @@ describe("fluxCore", () => {
 			core.getState(handle).capture("jump");
 			core.unregister(handle);
 			core.registerAs(handle, { contexts: ["gameplay"], parent: new Instance("Folder") });
-			core.simulateAction(handle, { action: "jump", state: true });
+			core.simulateAction(handle, { action: "jump", value: true });
 			core.update(0.016);
 
 			expect(core.getState(handle).pressed("jump")).toBeTrue();
@@ -729,7 +729,7 @@ describe("fluxCore", () => {
 				contexts: ["gameplay"],
 				parent: new Instance("Folder"),
 			});
-			core.simulateAction(handle, { action: "jump", state: true });
+			core.simulateAction(handle, { action: "jump", value: true });
 			core.update(0.016);
 
 			expect(core.getState(handle).pressed("jump")).toBeTrue();
@@ -743,7 +743,7 @@ describe("fluxCore", () => {
 				contexts: ["gameplay"],
 				parent: new Instance("Folder"),
 			});
-			core.simulateAction(handle, { action: "jump", state: true });
+			core.simulateAction(handle, { action: "jump", value: true });
 			core.update(0.016);
 			core.update(0.016);
 
@@ -784,9 +784,9 @@ describe("fluxCore", () => {
 				contexts: ["gameplay"],
 				parent: new Instance("Folder"),
 			});
-			core.simulateAction(handle, { action: "jump", state: true });
+			core.simulateAction(handle, { action: "jump", value: true });
 			core.update(0.016);
-			core.simulateAction(handle, { action: "jump", state: true });
+			core.simulateAction(handle, { action: "jump", value: true });
 			core.update(0.016);
 
 			expect(core.getState(handle).currentDuration("jump")).toBeCloseTo(0.032);
@@ -802,7 +802,7 @@ describe("fluxCore", () => {
 				contexts: ["gameplay", "ui"],
 				parent: new Instance("Folder"),
 			});
-			core.simulateAction(handle, { action: "jump", state: true });
+			core.simulateAction(handle, { action: "jump", value: true });
 			core.update(0.016);
 
 			expect(core.getState(handle).pressed("jump")).toBeTrue();
@@ -816,7 +816,7 @@ describe("fluxCore", () => {
 			const core = new FluxCore({ actions: RECENCY_ACTIONS, contexts: RECENCY_CONTEXTS });
 			const handle = core.register({ contexts: ["blocker"], parent: new Instance("Folder") });
 			core.addContext(handle, "gameplay");
-			core.simulateAction(handle, { action: "move", state: new Vector2(1, 0) });
+			core.simulateAction(handle, { action: "move", value: new Vector2(1, 0) });
 			core.update(0.016);
 
 			expect(core.getState(handle).direction2d("move")).toStrictEqual(new Vector2(1, 0));
@@ -831,7 +831,7 @@ describe("fluxCore", () => {
 				parent: new Instance("Folder"),
 			});
 			core.addContext(handle, "blocker");
-			core.simulateAction(handle, { action: "move", state: new Vector2(1, 0) });
+			core.simulateAction(handle, { action: "move", value: new Vector2(1, 0) });
 			core.update(0.016);
 
 			expect(core.getState(handle).direction2d("move")).toBe(Vector2.zero);
@@ -847,7 +847,7 @@ describe("fluxCore", () => {
 			});
 			core.removeContext(handle, "gameplay");
 			core.addContext(handle, "gameplay");
-			core.simulateAction(handle, { action: "move", state: new Vector2(1, 0) });
+			core.simulateAction(handle, { action: "move", value: new Vector2(1, 0) });
 			core.update(0.016);
 
 			expect(core.getState(handle).direction2d("move")).toStrictEqual(new Vector2(1, 0));
@@ -877,7 +877,7 @@ describe("fluxCore", () => {
 			});
 			core.removeContext(handle, "primary");
 			const direction = new Vector3(0, 1, 0);
-			core.simulateAction(handle, { action: "look", state: direction });
+			core.simulateAction(handle, { action: "look", value: direction });
 			core.update(0.016);
 
 			expect(core.getState(handle).axis3d("look")).toBe(direction);
@@ -893,7 +893,7 @@ describe("fluxCore", () => {
 			});
 			core.removeContext(handle, "primary");
 			core.removeContext(handle, "secondary");
-			core.simulateAction(handle, { action: "look", state: new Vector3(0, 1, 0) });
+			core.simulateAction(handle, { action: "look", value: new Vector3(0, 1, 0) });
 			core.update(0.016);
 
 			expect(core.getState(handle).axis3d("look")).toBe(Vector3.zero);
@@ -938,7 +938,7 @@ describe("fluxCore", () => {
 				contexts: ["gameplay"],
 				parent: new Instance("Folder"),
 			});
-			core.simulateAction(handle, { action: "charge", state: true });
+			core.simulateAction(handle, { action: "charge", value: true });
 			core.update(0.6);
 			core.removeContext(handle, "gameplay");
 			core.update(0.016);
@@ -946,7 +946,7 @@ describe("fluxCore", () => {
 			expect(reset).toHaveBeenCalledOnce();
 
 			core.addContext(handle, "gameplay");
-			core.simulateAction(handle, { action: "charge", state: true });
+			core.simulateAction(handle, { action: "charge", value: true });
 			core.update(0.6);
 
 			expect(core.getState(handle).pressed("charge")).toBeTrue();
@@ -1002,7 +1002,7 @@ describe("fluxCore", () => {
 				contexts: ["gameplay", "menu", "ui"],
 				parent: new Instance("Folder"),
 			});
-			core.simulateAction(handle, { action: "jump", state: true });
+			core.simulateAction(handle, { action: "jump", value: true });
 			core.update(0.016);
 
 			expect(core.getState(handle).pressed("jump")).toBeTrue();
@@ -1029,7 +1029,7 @@ describe("fluxCore", () => {
 				contexts: ["gameplay", "combat"],
 				parent: new Instance("Folder"),
 			});
-			core.simulateAction(handle, { action: "jump", state: true });
+			core.simulateAction(handle, { action: "jump", value: true });
 			core.update(0.016);
 
 			expect(core.getState(handle).pressed("jump")).toBeTrue();
@@ -1098,7 +1098,7 @@ describe("fluxCore", () => {
 				contexts: ["gameplay", "ui"],
 				parent: new Instance("Folder"),
 			});
-			core.simulateAction(handle, { action: "move", state: new Vector2(1, 0) });
+			core.simulateAction(handle, { action: "move", value: new Vector2(1, 0) });
 			core.update(0.016);
 
 			const state = core.getState(handle);
@@ -1117,7 +1117,7 @@ describe("fluxCore", () => {
 				parent: new Instance("Folder"),
 			});
 			const direction = new Vector2(0.5, -0.3);
-			core.simulateAction(handle, { action: "move", state: direction });
+			core.simulateAction(handle, { action: "move", value: direction });
 			core.update(0.016);
 
 			const result = core.getState(handle).direction2d("move");
@@ -1136,7 +1136,7 @@ describe("fluxCore", () => {
 			});
 			core.simulateAction(handle, {
 				action: "jump",
-				state: fromAny<boolean, Vector2>(new Vector2(1, 0)),
+				value: fromAny<boolean, Vector2>(new Vector2(1, 0)),
 			});
 			const update = () => {
 				core.update(0.016);
@@ -1422,7 +1422,7 @@ describe("fluxCore", () => {
 			const core = createTestCore();
 			const handle = fromAny<InputHandle, number>(7);
 			core.registerAs(handle, { contexts: ["gameplay"], parent: new Instance("Folder") });
-			core.simulateAction(handle, { action: "jump", state: true });
+			core.simulateAction(handle, { action: "jump", value: true });
 			core.update(0.016);
 
 			expect(core.getState(handle).pressed("jump")).toBeTrue();
@@ -1524,7 +1524,7 @@ describe("fluxCore", () => {
 
 			const { core, handle } = subscribeBeforeServer();
 
-			core.simulateAction(handle, { action: "jump", state: true });
+			core.simulateAction(handle, { action: "jump", value: true });
 			core.update(0.016);
 
 			expect(core.getState(handle).pressed("jump")).toBeTrue();
@@ -1561,7 +1561,7 @@ describe("fluxCore", () => {
 			const core = createTestCore();
 			const [handle] = core.subscribe({ contexts: ["gameplay"], parent });
 
-			core.simulateAction(handle, { action: "jump", state: true });
+			core.simulateAction(handle, { action: "jump", value: true });
 			core.update(0.016);
 
 			expect(core.getState(handle).pressed("jump")).toBeTrue();
@@ -1574,7 +1574,7 @@ describe("fluxCore", () => {
 			const core = createTestCore();
 			const [handle] = core.subscribe({ contexts: ["gameplay"], parent });
 
-			core.simulateAction(handle, { action: "jump", state: true });
+			core.simulateAction(handle, { action: "jump", value: true });
 			core.update(0.016);
 			core.update(0.016);
 

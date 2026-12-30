@@ -25,7 +25,7 @@ function createEntityApp() {
 		entity,
 		flux,
 		pressJump: () => {
-			core.simulateAction(entity, { action: "jump", state: true });
+			core.simulateAction(entity, { action: "jump", value: true });
 			core.update(FRAME_TIME);
 			flux.flush();
 		},
@@ -166,8 +166,8 @@ describe("a provider with a Jecs source", () => {
 
 		expect(queryByText("false:false")).toBeDefined();
 
-		core.simulateAction(successor, { action: "jump", state: true });
-		core.simulateAction(successor, { action: "interact", state: true });
+		core.simulateAction(successor, { action: "jump", value: true });
+		core.simulateAction(successor, { action: "interact", value: true });
 		core.update(FRAME_TIME);
 		flush();
 
@@ -231,8 +231,8 @@ describe("a provider with a Jecs source", () => {
 				<JumpProbe label="kept" />
 			</FluxProvider>,
 		);
-		core.simulateAction(doomed, { action: "jump", state: true });
-		core.simulateAction(doomed, { action: "interact", state: true });
+		core.simulateAction(doomed, { action: "jump", value: true });
+		core.simulateAction(doomed, { action: "interact", value: true });
 		core.update(FRAME_TIME);
 		flux.flush();
 

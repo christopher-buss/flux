@@ -32,12 +32,12 @@ describe("core triggers", () => {
 		const core = new FluxCore({ actions, contexts });
 		const handle = core.register({ contexts: ["primary"], parent: new Instance("Folder") });
 
-		core.simulateAction(handle, { action: "dash", state: true });
+		core.simulateAction(handle, { action: "dash", value: true });
 		core.update(0.1);
 
 		expect(core.getState(handle).pressed("dash")).toBeFalse();
 
-		core.simulateAction(handle, { action: "dash", state: false });
+		core.simulateAction(handle, { action: "dash", value: false });
 		core.update(0.016);
 
 		expect(core.getState(handle).pressed("dash")).toBeTrue();
@@ -49,12 +49,12 @@ describe("core triggers", () => {
 		const core = new FluxCore({ actions, contexts });
 		const handle = core.register({ contexts: ["primary"], parent: new Instance("Folder") });
 
-		core.simulateAction(handle, { action: "charge", state: true });
+		core.simulateAction(handle, { action: "charge", value: true });
 		core.update(0.3);
 
 		expect(core.getState(handle).ongoing("charge")).toBeTrue();
 
-		core.simulateAction(handle, { action: "charge", state: false });
+		core.simulateAction(handle, { action: "charge", value: false });
 		core.update(0.016);
 
 		expect(core.getState(handle).canceled("charge")).toBeTrue();
@@ -69,10 +69,10 @@ describe("core triggers", () => {
 			parent: new Instance("Folder"),
 		});
 
-		core.simulateAction(handle, { action: "charge", state: true });
+		core.simulateAction(handle, { action: "charge", value: true });
 		core.update(0.3);
 		core.removeContext(handle, "primary");
-		core.simulateAction(handle, { action: "charge", state: true });
+		core.simulateAction(handle, { action: "charge", value: true });
 		core.update(0.3);
 
 		expect(core.getState(handle).pressed("charge")).toBeTrue();
@@ -86,8 +86,8 @@ describe("core triggers", () => {
 		const first = core.register({ contexts: ["primary"], parent });
 		const second = core.register({ contexts: ["primary"], parent });
 
-		core.simulateAction(first, { action: "strike", state: true });
-		core.simulateAction(second, { action: "strike", state: true });
+		core.simulateAction(first, { action: "strike", value: true });
+		core.simulateAction(second, { action: "strike", value: true });
 		core.update(0.6);
 
 		expect(core.getState(first).pressed("strike")).toBeTrue();

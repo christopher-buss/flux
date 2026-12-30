@@ -581,9 +581,9 @@ export class FluxCore<Actions extends ActionMap = ActionMap, Contexts extends st
 	 */
 	public simulateAction<A extends AllActions<Actions>>(
 		handle: InputHandle,
-		{ action, state }: SimulateActionOptions<Actions, A>,
+		{ action, value }: SimulateActionOptions<Actions, A>,
 	): void {
-		this.handles.get(handle).simulateAction(action, state);
+		this.handles.get(handle).simulateAction(action, value);
 	}
 
 	/**
