@@ -109,7 +109,7 @@ describe("useBindings", () => {
 
 		expect(queryByText("all:0|keyboard:0")).toBeDefined();
 
-		core.registerAs(handle, { contexts: ["gameplay"], parent: new Instance("Folder") });
+		core.registerAs({ contexts: ["gameplay"], handle, parent: new Instance("Folder") });
 		updateAndFlush();
 
 		expect(queryByText("all:1|keyboard:1")).toBeDefined();
@@ -144,7 +144,7 @@ describe("useBindings", () => {
 
 		expect(queryByText("count:0")).toBeDefined();
 
-		core.registerAs(late, { contexts: ["gameplay"], parent: new Instance("Folder") });
+		core.registerAs({ contexts: ["gameplay"], handle: late, parent: new Instance("Folder") });
 		updateAndFlush();
 
 		expect(queryByText("count:1")).toBeDefined();
@@ -163,9 +163,10 @@ describe("useBindings", () => {
 
 		expect(queryByText("count:1")).toBeDefined();
 
-		core.rebind(handle, {
+		core.rebind({
 			action: "jump",
 			bindings: [Enum.KeyCode.ButtonA, Enum.KeyCode.Space],
+			handle,
 		});
 		updateAndFlush();
 
@@ -177,14 +178,15 @@ describe("useBindings", () => {
 
 		const { core, FluxProvider, register, useBindings } = createBindingsHook();
 		const explicitHandle = register("gameplay");
-		core.rebind(explicitHandle, {
+		core.rebind({
 			action: "jump",
 			bindings: [Enum.KeyCode.ButtonA, Enum.KeyCode.Space, Enum.KeyCode.Return],
+			handle: explicitHandle,
 		});
 
 		function Probe({ target }: HandleProbeProps): React.ReactNode {
-			const all = useBindings(target, { action: "jump" });
-			const keyboard = useBindings(target, { action: "jump", platform: "keyboard" });
+			const all = useBindings({ action: "jump", handle: target });
+			const keyboard = useBindings({ action: "jump", handle: target, platform: "keyboard" });
 			return <textlabel Text={`count:${all.size()}|keyboard:${keyboard.size()}`} />;
 		}
 
@@ -195,25 +197,6 @@ describe("useBindings", () => {
 		);
 
 		expect(queryByText("count:3|keyboard:2")).toBeDefined();
-	});
-
-	it("should throw when a handle comes with no action", () => {
-		expect.assertions(1);
-
-		const { FluxProvider, handle, useBindings } = createBindingsHook();
-
-		function Probe(): React.ReactNode {
-			useBindings(fromAny<"jump", InputHandle>(handle));
-			return undefined;
-		}
-
-		expect(() => {
-			render(
-				<FluxProvider>
-					<Probe />
-				</FluxProvider>,
-			);
-		}).toThrow("useBindings requires an action");
 	});
 
 	it("should re-render when rebound to same-length but different bindings", () => {
@@ -233,7 +216,7 @@ describe("useBindings", () => {
 
 		expect(queryByText(`first:${tostring(Enum.KeyCode.Space)}`)).toBeDefined();
 
-		core.rebind(handle, { action: "jump", bindings: [Enum.KeyCode.Return] });
+		core.rebind({ action: "jump", bindings: [Enum.KeyCode.Return], handle });
 		updateAndFlush();
 
 		expect(queryByText(`first:${tostring(Enum.KeyCode.Return)}`)).toBeDefined();
@@ -244,9 +227,10 @@ describe("useBindings", () => {
 
 		const { core, CountProbe, flush, FluxProvider, register } = createBindingsHook();
 		const secondHandle = register("gameplay");
-		core.rebind(secondHandle, {
+		core.rebind({
 			action: "jump",
 			bindings: [Enum.KeyCode.ButtonA, Enum.KeyCode.Space],
+			handle: secondHandle,
 		});
 
 		const { queryByText, rerender } = render(
@@ -271,9 +255,10 @@ describe("useBindings", () => {
 		expect.assertions(2);
 
 		const { core, FluxProvider, handle, PlatformProbe } = createBindingsHook();
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "jump",
 			bindings: [Enum.KeyCode.ButtonY],
+			handle,
 			platform: "keyboard",
 		});
 
@@ -301,7 +286,7 @@ describe("useBindings", () => {
 
 		expect(queryByText("keyboard:1")).toBeDefined();
 
-		core.rebindForPlatform(handle, { action: "jump", bindings: [], platform: "keyboard" });
+		core.rebindForPlatform({ action: "jump", bindings: [], handle, platform: "keyboard" });
 		updateAndFlush();
 
 		expect(queryByText("keyboard:0")).toBeDefined();
@@ -311,9 +296,10 @@ describe("useBindings", () => {
 		expect.assertions(2);
 
 		const { core, FluxProvider, handle, updateAndFlush, useBindings } = createBindingsHook();
-		core.rebind(handle, {
+		core.rebind({
 			action: "jump",
 			bindings: [Enum.KeyCode.ButtonA, Enum.KeyCode.Space],
+			handle,
 		});
 		const counter = makeRenderCounter();
 

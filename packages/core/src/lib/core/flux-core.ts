@@ -17,6 +17,7 @@ import type {
 	InputHandle,
 	RebindOptions,
 	RebindPlatformOptions,
+	RegisterAsOptions,
 	RegisterOptions,
 	ResetPlatformOptions,
 	SimulateActionOptions,
@@ -200,22 +201,19 @@ export class FluxCore<Actions extends ActionMap = ActionMap, Contexts extends st
 	 * also when the player rebound the action, because the override does not
 	 * apply there. With no named context the override wins.
 	 *
-	 * @param handle - The input consumer handle.
-	 * @param options - The action, the platform and the context to read.
+	 * @param options - The handle, the action, the platform and the context to
+	 *   read.
 	 * @returns The origin of the bindings.
 	 * @throws If the context name is unknown.
 	 * @example
 	 * ```ts
-	 * core.rebindForPlatform(handle, { action: "jump", bindings: [], platform: "gamepad" });
-	 * core.getBindingOrigin(handle, { action: "jump", platform: "gamepad" }); // "override"
-	 * core.getBindingOrigin(handle, { action: "jump", platform: "keyboard" }); // "default"
+	 * core.rebindForPlatform({ action: "jump", bindings: [], handle, platform: "gamepad" });
+	 * core.getBindingOrigin({ action: "jump", handle, platform: "gamepad" }); // "override"
+	 * core.getBindingOrigin({ action: "jump", handle, platform: "keyboard" }); // "default"
 	 * ```
 	 */
-	public getBindingOrigin(
-		handle: InputHandle,
-		options: GetPlatformBindingsOptions<Actions, Contexts>,
-	): BindingOrigin {
-		return this.handles.get(handle).bindings.getOrigin(options, options.context);
+	public getBindingOrigin(options: GetPlatformBindingsOptions<Actions, Contexts>): BindingOrigin {
+		return this.handles.get(options.handle).bindings.getOrigin(options, options.context);
 	}
 
 	/**
@@ -224,16 +222,16 @@ export class FluxCore<Actions extends ActionMap = ActionMap, Contexts extends st
 	 * An override of the player replaces the bindings that the code declares
 	 * for the same platform.
 	 *
-	 * @param handle - The input consumer handle.
-	 * @param options - The action and the context to read.
+	 * @param options - The handle, the action and the context to read.
 	 * @returns The bindings, by platform: keyboard, gamepad, then touch, when the
 	 *   action has an override. Otherwise in the order of the code.
 	 * @throws If the context name is unknown.
 	 */
-	public getBindings(
-		handle: InputHandle,
-		{ action, context }: GetBindingsOptions<Actions, Contexts>,
-	): ReadonlyArray<BindingLike> {
+	public getBindings({
+		action,
+		context,
+		handle,
+	}: GetBindingsOptions<Actions, Contexts>): ReadonlyArray<BindingLike> {
 		return this.handles.get(handle).bindings.get(action, context);
 	}
 
@@ -244,16 +242,15 @@ export class FluxCore<Actions extends ActionMap = ActionMap, Contexts extends st
 	 * the player put on the keyboard platform is in the result for
 	 * `"keyboard"`.
 	 *
-	 * @param handle - The input consumer handle.
-	 * @param options - The action, the platform and the context to read.
+	 * @param options - The handle, the action, the platform and the context to
+	 *   read.
 	 * @returns The bindings of that platform.
 	 * @throws If the context name is unknown.
 	 */
 	public getBindingsForPlatform(
-		handle: InputHandle,
 		options: GetPlatformBindingsOptions<Actions, Contexts>,
 	): ReadonlyArray<BindingLike> {
-		return this.handles.get(handle).bindings.getForPlatform(options, options.context);
+		return this.handles.get(options.handle).bindings.getForPlatform(options, options.context);
 	}
 
 	/**
@@ -417,17 +414,17 @@ export class FluxCore<Actions extends ActionMap = ActionMap, Contexts extends st
 	 * Use {@link FluxCore.rebindForPlatform} to change one platform only.
 	 *
 	 * @template A - The action name.
-	 * @param handle - The input consumer handle.
-	 * @param options - The action to rebind, and its new bindings.
+	 * @param options - The handle, the action to rebind, and its new bindings.
 	 * @throws If the action is not declared.
 	 * @throws If a binding has no input source, an unknown key or a value of the
 	 *   wrong type. The handle then does not change.
 	 * @throws If the handle is subscribed.
 	 */
-	public rebind<A extends AllActions<Actions>>(
-		handle: InputHandle,
-		{ action, bindings }: RebindOptions<Actions, A>,
-	): void {
+	public rebind<A extends AllActions<Actions>>({
+		action,
+		bindings,
+		handle,
+	}: RebindOptions<Actions, A>): void {
 		this.getOwnedBindings(handle).rebind(action, bindings);
 	}
 
@@ -453,26 +450,26 @@ export class FluxCore<Actions extends ActionMap = ActionMap, Contexts extends st
 	 * from a later version of the game. An empty array unbinds the platform.
 	 *
 	 * @template A - The action name.
-	 * @param handle - The input consumer handle.
-	 * @param options - The action to rebind, the platform, and its new bindings.
+	 * @param options - The handle, the action to rebind, the platform, and its new
+	 *   bindings.
 	 * @throws If the action is not declared.
 	 * @throws If a binding has no input source, an unknown key or a value of the
 	 *   wrong type. The handle then does not change.
 	 * @throws If the handle is subscribed.
 	 * @example
 	 * ```ts
-	 * core.rebindForPlatform(handle, {
+	 * core.rebindForPlatform({
 	 * 	action: "jump",
 	 * 	bindings: [Enum.KeyCode.ButtonY],
+	 * 	handle,
 	 * 	platform: "gamepad",
 	 * });
 	 * ```
 	 */
 	public rebindForPlatform<A extends AllActions<Actions>>(
-		handle: InputHandle,
 		options: RebindPlatformOptions<Actions, A>,
 	): void {
-		this.getOwnedBindings(handle).rebindForPlatform(options, options.bindings);
+		this.getOwnedBindings(options.handle).rebindForPlatform(options, options.bindings);
 	}
 
 	/**
@@ -486,7 +483,7 @@ export class FluxCore<Actions extends ActionMap = ActionMap, Contexts extends st
 	 */
 	public register(options: RegisterOptions<Contexts>): InputHandle {
 		const handle = this.handles.allocate();
-		this.registerAs(handle, options);
+		this.registerAs({ ...options, handle });
 		return handle;
 	}
 
@@ -495,11 +492,11 @@ export class FluxCore<Actions extends ActionMap = ActionMap, Contexts extends st
 	 *
 	 * Use when the caller manages handle identity (e.g., ECS entity IDs).
 	 *
-	 * @param handle - The externally-provided handle to register under.
-	 * @param options - The contexts to activate, and the parent of the instances.
+	 * @param options - The handle to register under, the contexts to activate, and
+	 *   the parent of the instances.
 	 * @throws If handle is already registered.
 	 */
-	public registerAs(handle: InputHandle, { contexts, parent }: RegisterOptions<Contexts>): void {
+	public registerAs({ contexts, handle, parent }: RegisterAsOptions<Contexts>): void {
 		this.handles.register(handle, { contextNames: contexts, parent });
 	}
 
@@ -547,15 +544,11 @@ export class FluxCore<Actions extends ActionMap = ActionMap, Contexts extends st
 	/**
 	 * Removes the binding override of one action on one platform. The other
 	 * platforms do not change.
-	 * @param handle - The input consumer handle.
-	 * @param options - The action and the platform to reset.
+	 * @param options - The handle, the action and the platform to reset.
 	 * @throws If the handle is subscribed.
 	 */
-	public resetBindingsForPlatform(
-		handle: InputHandle,
-		options: ResetPlatformOptions<Actions>,
-	): void {
-		this.getOwnedBindings(handle).resetForPlatform(options);
+	public resetBindingsForPlatform(options: ResetPlatformOptions<Actions>): void {
+		this.getOwnedBindings(options.handle).resetForPlatform(options);
 	}
 
 	/**
@@ -576,13 +569,13 @@ export class FluxCore<Actions extends ActionMap = ActionMap, Contexts extends st
 	/**
 	 * Injects a synthetic action value for testing or replay.
 	 * @template A - The action name.
-	 * @param handle - The input consumer handle.
-	 * @param options - The action to simulate, and the value to inject.
+	 * @param options - The handle, the action to simulate, and the value to inject.
 	 */
-	public simulateAction<A extends AllActions<Actions>>(
-		handle: InputHandle,
-		{ action, value }: SimulateActionOptions<Actions, A>,
-	): void {
+	public simulateAction<A extends AllActions<Actions>>({
+		action,
+		handle,
+		value,
+	}: SimulateActionOptions<Actions, A>): void {
 		this.handles.get(handle).simulateAction(action, value);
 	}
 
@@ -600,26 +593,22 @@ export class FluxCore<Actions extends ActionMap = ActionMap, Contexts extends st
 	 */
 	public subscribe(options: RegisterOptions<Contexts>): [InputHandle, () => void] {
 		const handle = this.handles.allocate();
-		return [handle, this.subscribeAs(handle, options)];
+		return [handle, this.subscribeAs({ ...options, handle })];
 	}
 
 	/**
 	 * Subscribes to server-created IAS instances using an externally-provided
 	 * handle.
 	 *
-	 * @param handle - The externally-provided handle to register under.
-	 * @param options - The contexts to subscribe to, and the parent of the
-	 *   instances that the server created.
+	 * @param options - The handle to register under, the contexts to subscribe to,
+	 *   and the parent of the instances that the server created.
 	 * @returns A cancel function that stops the search for contexts and actions
 	 * that arrive later.
 	 * @throws If handle is already registered.
 	 * @throws If this core has a live subscribed handle with the same parent. Share
 	 *   that handle, or give each handle of the server its own Folder.
 	 */
-	public subscribeAs(
-		handle: InputHandle,
-		{ contexts, parent }: RegisterOptions<Contexts>,
-	): () => void {
+	public subscribeAs({ contexts, handle, parent }: RegisterAsOptions<Contexts>): () => void {
 		return this.handles.subscribe(handle, { contextNames: contexts, parent });
 	}
 

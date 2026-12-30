@@ -10,9 +10,9 @@ const contexts = defineContexts({
 	ui: { bindings: { jump: [Enum.KeyCode.Return] } },
 });
 
-const JUMP_ON_F = { action: "jump", bindings: [Enum.KeyCode.F] } satisfies RebindOptions<
-	typeof actions,
-	"jump"
+const JUMP_ON_F = { action: "jump", bindings: [Enum.KeyCode.F] } satisfies Omit<
+	RebindOptions<typeof actions, "jump">,
+	"handle"
 >;
 
 function createWorld() {
@@ -100,9 +100,11 @@ describe("a context that one handle registers and another handle adds", () => {
 		expect.assertions(2);
 
 		const pair = createPair();
-		pair.core.rebind(pair[rebound], JUMP_ON_F);
+		pair.core.rebind({ ...JUMP_ON_F, handle: pair[rebound] });
 
-		expect(pair.core.getBindings(pair[kept], { action: "jump" })).toContain(Enum.KeyCode.Space);
+		expect(pair.core.getBindings({ action: "jump", handle: pair[kept] })).toContain(
+			Enum.KeyCode.Space,
+		);
 		expect(listLiveKeys(pair.parent)).toIncludeSameMembers([
 			Enum.KeyCode.F,
 			Enum.KeyCode.Space,
@@ -113,7 +115,7 @@ describe("a context that one handle registers and another handle adds", () => {
 		expect.assertions(1);
 
 		const { adder, core, owner, parent } = createPair();
-		core.rebind(owner, JUMP_ON_F);
+		core.rebind({ ...JUMP_ON_F, handle: owner });
 		core.resetAllBindings(adder);
 
 		expect(listLiveKeys(parent)).toIncludeSameMembers([Enum.KeyCode.F, Enum.KeyCode.Space]);
@@ -125,7 +127,7 @@ describe("a context that one handle registers and another handle adds", () => {
 		const { core, parent } = createWorld();
 		core.register({ contexts: ["gameplay"], parent });
 		const adder = core.register({ contexts: ["ui"], parent });
-		core.rebind(adder, JUMP_ON_F);
+		core.rebind({ ...JUMP_ON_F, handle: adder });
 		core.addContext(adder, "gameplay");
 
 		expect(listLiveKeys(parent)).toIncludeSameMembers([Enum.KeyCode.F, Enum.KeyCode.Space]);
@@ -151,7 +153,7 @@ describe("a context of the game that two registered handles add", () => {
 
 		expect(listKeys([gameContext])).toStrictEqual([Enum.KeyCode.Space, Enum.KeyCode.Space]);
 
-		core.rebind(first, JUMP_ON_F);
+		core.rebind({ ...JUMP_ON_F, handle: first });
 
 		expect(listKeys([gameContext])).toIncludeSameMembers([Enum.KeyCode.F, Enum.KeyCode.Space]);
 

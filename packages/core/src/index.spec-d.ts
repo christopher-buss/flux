@@ -88,7 +88,10 @@ describe("core", () => {
 		expectTypeOf<Parameters<Core["register"]>>().toEqualTypeOf<
 			[options: Entry.RegisterOptions<"gameplay">]
 		>();
-		expectTypeOf<Parameters<Core["simulateAction"]>[1]>().toEqualTypeOf<
+		expectTypeOf<Parameters<Core["registerAs"]>>().toEqualTypeOf<
+			[options: Entry.RegisterAsOptions<"gameplay">]
+		>();
+		expectTypeOf<Parameters<Core["simulateAction"]>[0]>().toEqualTypeOf<
 			Entry.SimulateActionOptions<Record<"jump", ActionConfig<"Bool">>, "jump">
 		>();
 		expectTypeOf<Entry.GetPlatformBindingsOptions<Entry.ActionMap, "gameplay">>().toExtend<

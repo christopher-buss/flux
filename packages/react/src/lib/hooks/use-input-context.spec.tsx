@@ -76,7 +76,7 @@ describe("a handle that is not registered", () => {
 
 		expect(queryByText("gameplay:false|info:false")).toBeDefined();
 
-		core.registerAs(handle, { contexts: ["gameplay"], parent: new Instance("Folder") });
+		core.registerAs({ contexts: ["gameplay"], handle, parent: new Instance("Folder") });
 		updateAndFlush();
 
 		expect(queryByText("gameplay:true|info:true")).toBeDefined();
@@ -163,7 +163,7 @@ describe("a handle that nobody registered", () => {
 
 		expect(queryByText("gameplay:false|info:false")).toBeDefined();
 
-		core.registerAs(late, { contexts: ["gameplay"], parent: new Instance("Folder") });
+		core.registerAs({ contexts: ["gameplay"], handle: late, parent: new Instance("Folder") });
 		updateAndFlush();
 
 		expect(queryByText("gameplay:true|info:true")).toBeDefined();

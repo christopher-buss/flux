@@ -56,7 +56,7 @@ const JUMP_ON_BUTTON_Y = {
 	action: "jump",
 	bindings: [Enum.KeyCode.ButtonY],
 	platform: "gamepad",
-} satisfies RebindPlatformOptions<Actions, "jump">;
+} satisfies Omit<RebindPlatformOptions<Actions, "jump">, "handle">;
 
 const REBIND_CONTEXTS = createContexts([Enum.KeyCode.Space]);
 const PLATFORM_CONTEXTS = createContexts([Enum.KeyCode.Space, Enum.KeyCode.ButtonA]);
@@ -124,7 +124,7 @@ describe("rebind", () => {
 		expect.assertions(1);
 
 		const { core, getKeyCodes, handle } = register(REBIND_CONTEXTS);
-		core.rebind(handle, { action: "jump", bindings: [Enum.KeyCode.F] });
+		core.rebind({ action: "jump", bindings: [Enum.KeyCode.F], handle });
 
 		expect(getKeyCodes("gameplay", "jump")).toStrictEqual([Enum.KeyCode.F]);
 	});
@@ -133,7 +133,7 @@ describe("rebind", () => {
 		expect.assertions(1);
 
 		const { core, getKeyCodes, handle } = register(REBIND_CONTEXTS);
-		core.rebind(handle, { action: "jump", bindings: [Enum.KeyCode.F] });
+		core.rebind({ action: "jump", bindings: [Enum.KeyCode.F], handle });
 
 		expect(getKeyCodes("gameplay", "move")).toHaveLength(1);
 	});
@@ -142,7 +142,7 @@ describe("rebind", () => {
 		expect.assertions(2);
 
 		const { core, getKeyCodes, handle } = register(REBIND_CONTEXTS, "ui");
-		core.rebind(handle, { action: "jump", bindings: [Enum.KeyCode.F] });
+		core.rebind({ action: "jump", bindings: [Enum.KeyCode.F], handle });
 
 		expect(getKeyCodes("gameplay", "jump")).toContain(Enum.KeyCode.F);
 		expect(getKeyCodes("ui", "jump")).toContain(Enum.KeyCode.F);
@@ -152,7 +152,7 @@ describe("rebind", () => {
 		expect.assertions(1);
 
 		const { core, getKeyCodes, handle } = register(REBIND_CONTEXTS);
-		core.rebind(handle, { action: "jump", bindings: [Enum.KeyCode.F] });
+		core.rebind({ action: "jump", bindings: [Enum.KeyCode.F], handle });
 		core.addContext(handle, "ui");
 
 		expect(getKeyCodes("ui", "jump")).toContain(Enum.KeyCode.F);
@@ -168,7 +168,7 @@ describe("rebind", () => {
 		inputContext.Name = "ui";
 		inputContext.Parent = parent.FindFirstChild("input");
 		jump.Parent = inputContext;
-		core.rebind(handle, { action: "jump", bindings: [Enum.KeyCode.F] });
+		core.rebind({ action: "jump", bindings: [Enum.KeyCode.F], handle });
 
 		expect(getKeyCodes("ui", "jump")).toBeEmpty();
 
@@ -181,7 +181,7 @@ describe("rebind", () => {
 		expect.assertions(1);
 
 		const { core, handle } = register(REBIND_CONTEXTS);
-		core.rebind(handle, { action: "move", bindings: [OTHER_MOVE] });
+		core.rebind({ action: "move", bindings: [OTHER_MOVE], handle });
 
 		expect(() => {
 			core.addContext(handle, "ui");
@@ -192,7 +192,7 @@ describe("rebind", () => {
 		expect.assertions(2);
 
 		const { core, getBucket, handle } = register(TOUCH_CONTEXTS);
-		core.rebind(handle, { action: "jump", bindings: [Enum.KeyCode.F] });
+		core.rebind({ action: "jump", bindings: [Enum.KeyCode.F], handle });
 
 		expect(getBucket("jump", "keyboard")).toStrictEqual([Enum.KeyCode.F]);
 		expect(getBucket("jump", "touch")).toStrictEqual([]);
@@ -207,7 +207,7 @@ describe("subscribed handles", () => {
 		[
 			"rebind",
 			(core, handle) => {
-				core.rebind(handle, { action: "jump", bindings: [Enum.KeyCode.F] });
+				core.rebind({ action: "jump", bindings: [Enum.KeyCode.F], handle });
 			},
 		],
 		[
@@ -219,7 +219,7 @@ describe("subscribed handles", () => {
 		[
 			"rebindForPlatform",
 			(core, handle) => {
-				core.rebindForPlatform(handle, JUMP_ON_BUTTON_Y);
+				core.rebindForPlatform({ ...JUMP_ON_BUTTON_Y, handle });
 			},
 		],
 		[
@@ -237,7 +237,7 @@ describe("subscribed handles", () => {
 		[
 			"resetBindingsForPlatform",
 			(core, handle) => {
-				core.resetBindingsForPlatform(handle, { action: "jump", platform: "gamepad" });
+				core.resetBindingsForPlatform({ action: "jump", handle, platform: "gamepad" });
 			},
 		],
 		[
@@ -278,7 +278,7 @@ describe("rebind validation", () => {
 		const { core, getKeyCodes, handle } = register(REBIND_CONTEXTS);
 
 		expect(() => {
-			core.rebind(handle, { action: "jump", bindings: [{ pressedThreshold: 0.5 }] });
+			core.rebind({ action: "jump", bindings: [{ pressedThreshold: 0.5 }], handle });
 		}).toThrow("no input source");
 		expect(getKeyCodes("gameplay", "jump")).toStrictEqual([Enum.KeyCode.Space]);
 		expect(core.serializeBindings(handle).jump).toBeUndefined();
@@ -290,9 +290,10 @@ describe("rebind validation", () => {
 		const { core, getKeyCodes, handle } = register(PLATFORM_CONTEXTS);
 
 		expect(() => {
-			core.rebindForPlatform(handle, {
+			core.rebindForPlatform({
 				action: "jump",
 				bindings: [{ pressedThreshold: 0.5 }],
+				handle,
 				platform: "keyboard",
 			});
 		}).toThrow("no input source");
@@ -306,7 +307,7 @@ describe("rebind validation", () => {
 		expect.assertions(2);
 
 		const { core, getKeyCodes, handle } = register(REBIND_CONTEXTS);
-		core.rebind(handle, { action: "jump", bindings: [Enum.KeyCode.F] });
+		core.rebind({ action: "jump", bindings: [Enum.KeyCode.F], handle });
 
 		expect(() => {
 			core.rebindAll(handle, {
@@ -336,7 +337,7 @@ describe("rebindAll", () => {
 		expect.assertions(1);
 
 		const { core, getKeyCodes, handle } = register(REBIND_CONTEXTS);
-		core.rebind(handle, { action: "jump", bindings: [Enum.KeyCode.F] });
+		core.rebind({ action: "jump", bindings: [Enum.KeyCode.F], handle });
 		core.rebindAll(handle, { move: { keyboard: [OTHER_MOVE] } });
 
 		expect(getKeyCodes("gameplay", "jump")).toContain(Enum.KeyCode.Space);
@@ -348,7 +349,7 @@ describe("resetBindings", () => {
 		expect.assertions(1);
 
 		const { core, getKeyCodes, handle } = register(REBIND_CONTEXTS);
-		core.rebind(handle, { action: "jump", bindings: [Enum.KeyCode.F] });
+		core.rebind({ action: "jump", bindings: [Enum.KeyCode.F], handle });
 		core.resetBindings(handle, "jump");
 
 		expect(getKeyCodes("gameplay", "jump")).toContain(Enum.KeyCode.Space);
@@ -358,12 +359,13 @@ describe("resetBindings", () => {
 		expect.assertions(2);
 
 		const { core, getKeyCodes, handle } = register(PLATFORM_CONTEXTS);
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "jump",
 			bindings: [Enum.KeyCode.F],
+			handle,
 			platform: "keyboard",
 		});
-		core.rebindForPlatform(handle, JUMP_ON_BUTTON_Y);
+		core.rebindForPlatform({ ...JUMP_ON_BUTTON_Y, handle });
 		core.resetBindings(handle, "jump");
 
 		expect(core.serializeBindings(handle).jump).toBeUndefined();
@@ -379,7 +381,7 @@ describe("resetAllBindings", () => {
 		expect.assertions(2);
 
 		const { core, getKeyCodes, handle } = register(REBIND_CONTEXTS, "ui");
-		core.rebind(handle, { action: "jump", bindings: [Enum.KeyCode.F] });
+		core.rebind({ action: "jump", bindings: [Enum.KeyCode.F], handle });
 		core.resetAllBindings(handle);
 
 		expect(getKeyCodes("gameplay", "jump")).toContain(Enum.KeyCode.Space);
@@ -392,7 +394,7 @@ describe("serializeBindings", () => {
 		expect.assertions(2);
 
 		const { core, getBucket, handle } = register(REBIND_CONTEXTS);
-		core.rebind(handle, { action: "jump", bindings: [Enum.KeyCode.F] });
+		core.rebind({ action: "jump", bindings: [Enum.KeyCode.F], handle });
 
 		expect(getBucket("jump", "keyboard")).toContain(Enum.KeyCode.F);
 		expect(core.serializeBindings(handle).move).toBeUndefined();
@@ -410,7 +412,7 @@ describe("serializeBindings", () => {
 		expect.assertions(3);
 
 		const { core, getBucket, handle } = register(TOUCH_CONTEXTS);
-		core.rebindForPlatform(handle, JUMP_ON_BUTTON_Y);
+		core.rebindForPlatform({ ...JUMP_ON_BUTTON_Y, handle });
 
 		expect(getBucket("jump", "gamepad")).toStrictEqual([Enum.KeyCode.ButtonY]);
 		expect(getBucket("jump", "keyboard")).toBeUndefined();
@@ -431,7 +433,7 @@ describe("loadBindings", () => {
 		expect.assertions(3);
 
 		const { core, handle } = register(REBIND_CONTEXTS, "ui");
-		core.rebind(handle, { action: "jump", bindings: [Enum.KeyCode.F] });
+		core.rebind({ action: "jump", bindings: [Enum.KeyCode.F], handle });
 		const { getKeyCodes } = load(REBIND_CONTEXTS, core.serializeBindings(handle), "ui");
 
 		expect(getKeyCodes("gameplay", "jump")).toContain(Enum.KeyCode.F);
@@ -494,9 +496,10 @@ describe("rebindForPlatform", () => {
 		expect.assertions(1);
 
 		const { core, getKeyCodes, handle } = register(PLATFORM_CONTEXTS);
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "jump",
 			bindings: [Enum.KeyCode.ButtonY, Enum.KeyCode.ButtonX],
+			handle,
 			platform: "gamepad",
 		});
 
@@ -511,9 +514,10 @@ describe("rebindForPlatform", () => {
 		expect.assertions(1);
 
 		const { core, getKeyCodes, handle } = register(PLATFORM_CONTEXTS);
-		core.rebind(handle, {
+		core.rebind({
 			action: "jump",
 			bindings: [Enum.KeyCode.ButtonY, Enum.KeyCode.G, Enum.KeyCode.F],
+			handle,
 		});
 
 		expect(getKeyCodes("gameplay", "jump")).toStrictEqual([
@@ -527,7 +531,7 @@ describe("rebindForPlatform", () => {
 		expect.assertions(1);
 
 		const { core, getKeyCodes, handle } = register(PLATFORM_CONTEXTS);
-		core.rebindForPlatform(handle, { action: "jump", bindings: [], platform: "gamepad" });
+		core.rebindForPlatform({ action: "jump", bindings: [], handle, platform: "gamepad" });
 
 		expect(getKeyCodes("gameplay", "jump")).toStrictEqual([Enum.KeyCode.Space]);
 	});
@@ -536,7 +540,7 @@ describe("rebindForPlatform", () => {
 		expect.assertions(1);
 
 		const { core, getKeyCodes, handle } = register(LATE_CONTEXTS);
-		core.rebindForPlatform(handle, JUMP_ON_BUTTON_Y);
+		core.rebindForPlatform({ ...JUMP_ON_BUTTON_Y, handle });
 		core.addContext(handle, "ui");
 
 		expect(getKeyCodes("ui", "jump")).toStrictEqual([
@@ -549,9 +553,10 @@ describe("rebindForPlatform", () => {
 		expect.assertions(1);
 
 		const { core, getBucket, handle } = register(TOUCH_CONTEXTS);
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "jump",
 			bindings: [Enum.KeyCode.F],
+			handle,
 			platform: "keyboard",
 		});
 
@@ -564,13 +569,14 @@ describe("resetBindingsForPlatform", () => {
 		expect.assertions(1);
 
 		const { core, getKeyCodes, handle } = register(PLATFORM_CONTEXTS);
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "jump",
 			bindings: [Enum.KeyCode.F],
+			handle,
 			platform: "keyboard",
 		});
-		core.rebindForPlatform(handle, JUMP_ON_BUTTON_Y);
-		core.resetBindingsForPlatform(handle, { action: "jump", platform: "gamepad" });
+		core.rebindForPlatform({ ...JUMP_ON_BUTTON_Y, handle });
+		core.resetBindingsForPlatform({ action: "jump", handle, platform: "gamepad" });
 
 		expect(getKeyCodes("gameplay", "jump")).toStrictEqual([
 			Enum.KeyCode.F,
@@ -582,8 +588,8 @@ describe("resetBindingsForPlatform", () => {
 		expect.assertions(1);
 
 		const { core, handle } = register(PLATFORM_CONTEXTS);
-		core.rebindForPlatform(handle, JUMP_ON_BUTTON_Y);
-		core.resetBindingsForPlatform(handle, { action: "jump", platform: "gamepad" });
+		core.rebindForPlatform({ ...JUMP_ON_BUTTON_Y, handle });
+		core.resetBindingsForPlatform({ action: "jump", handle, platform: "gamepad" });
 
 		expect(core.serializeBindings(handle).jump).toBeUndefined();
 	});
@@ -592,12 +598,13 @@ describe("resetBindingsForPlatform", () => {
 		expect.assertions(1);
 
 		const { core, getKeyCodes, handle } = register(PLATFORM_CONTEXTS);
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "jump",
 			bindings: [Enum.KeyCode.F],
+			handle,
 			platform: "keyboard",
 		});
-		core.resetBindingsForPlatform(handle, { action: "jump", platform: "gamepad" });
+		core.resetBindingsForPlatform({ action: "jump", handle, platform: "gamepad" });
 
 		expect(getKeyCodes("gameplay", "jump")).toStrictEqual([
 			Enum.KeyCode.F,
@@ -609,7 +616,7 @@ describe("resetBindingsForPlatform", () => {
 		expect.assertions(2);
 
 		const { core, getKeyCodes, handle } = register(PLATFORM_CONTEXTS);
-		core.resetBindingsForPlatform(handle, { action: "jump", platform: "gamepad" });
+		core.resetBindingsForPlatform({ action: "jump", handle, platform: "gamepad" });
 
 		expect(core.serializeBindings(handle).jump).toBeUndefined();
 		expect(getKeyCodes("gameplay", "jump")).toStrictEqual([
@@ -624,10 +631,11 @@ describe("resetAllBindingsForPlatform", () => {
 		expect.assertions(1);
 
 		const { core, handle } = register(PLATFORM_CONTEXTS);
-		core.rebindForPlatform(handle, JUMP_ON_BUTTON_Y);
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({ ...JUMP_ON_BUTTON_Y, handle });
+		core.rebindForPlatform({
 			action: "move",
 			bindings: [D_PAD_MOVE],
+			handle,
 			platform: "gamepad",
 		});
 		core.resetAllBindingsForPlatform(handle, "gamepad");
@@ -639,12 +647,13 @@ describe("resetAllBindingsForPlatform", () => {
 		expect.assertions(1);
 
 		const { core, getKeyCodes, handle } = register(PLATFORM_CONTEXTS);
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "jump",
 			bindings: [Enum.KeyCode.F],
+			handle,
 			platform: "keyboard",
 		});
-		core.rebindForPlatform(handle, JUMP_ON_BUTTON_Y);
+		core.rebindForPlatform({ ...JUMP_ON_BUTTON_Y, handle });
 		core.resetAllBindingsForPlatform(handle, "gamepad");
 
 		expect(getKeyCodes("gameplay", "jump")).toStrictEqual([
@@ -657,14 +666,16 @@ describe("resetAllBindingsForPlatform", () => {
 		expect.assertions(1);
 
 		const { core, getBucket, handle } = register(PLATFORM_CONTEXTS);
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "jump",
 			bindings: [Enum.KeyCode.F],
+			handle,
 			platform: "keyboard",
 		});
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "move",
 			bindings: [D_PAD_MOVE],
+			handle,
 			platform: "gamepad",
 		});
 		core.resetAllBindingsForPlatform(handle, "gamepad");
@@ -678,7 +689,7 @@ describe("per-platform persistence", () => {
 		expect.assertions(2);
 
 		const { core, getBucket, handle } = register(PLATFORM_CONTEXTS);
-		core.rebindForPlatform(handle, { action: "jump", bindings: [], platform: "gamepad" });
+		core.rebindForPlatform({ action: "jump", bindings: [], handle, platform: "gamepad" });
 
 		expect(getBucket("jump", "gamepad")).toStrictEqual([]);
 
@@ -691,9 +702,10 @@ describe("per-platform persistence", () => {
 		expect.assertions(2);
 
 		const { core, getBucket, handle } = register(PLATFORM_CONTEXTS);
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "jump",
 			bindings: [Enum.KeyCode.F],
+			handle,
 			platform: "keyboard",
 		});
 
@@ -711,7 +723,7 @@ describe("per-platform persistence", () => {
 		expect.assertions(1);
 
 		const { core, handle } = register(PLATFORM_CONTEXTS);
-		core.rebindForPlatform(handle, JUMP_ON_BUTTON_Y);
+		core.rebindForPlatform({ ...JUMP_ON_BUTTON_Y, handle });
 		const { getKeyCodes } = load(PATCHED_CONTEXTS, core.serializeBindings(handle));
 
 		expect(getKeyCodes("gameplay", "jump")).toStrictEqual([
@@ -726,9 +738,10 @@ describe("per-platform persistence", () => {
 		const { core, getKeyCodes, handle } = register(
 			createContexts([Enum.KeyCode.Space, Enum.KeyCode.TouchPosition]),
 		);
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "jump",
 			bindings: [Enum.KeyCode.F],
+			handle,
 			platform: "keyboard",
 		});
 
@@ -736,13 +749,14 @@ describe("per-platform persistence", () => {
 			Enum.KeyCode.F,
 			Enum.KeyCode.TouchPosition,
 		]);
-		expect(core.getBindingOrigin(handle, { action: "jump", platform: "touch" })).toBe(
+		expect(core.getBindingOrigin({ action: "jump", handle, platform: "touch" })).toBe(
 			"default",
 		);
 		expect(
-			core.getBindingsForPlatform(handle, {
+			core.getBindingsForPlatform({
 				action: "jump",
 				context: "gameplay",
+				handle,
 				platform: "touch",
 			}),
 		).toStrictEqual([Enum.KeyCode.TouchPosition]);
@@ -752,9 +766,10 @@ describe("per-platform persistence", () => {
 		expect.assertions(1);
 
 		const { core, handle } = register(PLATFORM_CONTEXTS);
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "jump",
 			bindings: [Enum.KeyCode.F],
+			handle,
 			platform: "keyboard",
 		});
 		const { getKeyCodes } = load(PATCHED_CONTEXTS, core.serializeBindings(handle));
@@ -769,14 +784,16 @@ describe("per-platform persistence", () => {
 		expect.assertions(2);
 
 		const { core, getKeyCodes, handle } = register(PLATFORM_CONTEXTS);
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "jump",
 			bindings: [Enum.KeyCode.ButtonY, Enum.KeyCode.ButtonX],
+			handle,
 			platform: "gamepad",
 		});
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "jump",
 			bindings: [Enum.KeyCode.F, Enum.KeyCode.G],
+			handle,
 			platform: "keyboard",
 		});
 		const before = getKeyCodes("gameplay", "jump");

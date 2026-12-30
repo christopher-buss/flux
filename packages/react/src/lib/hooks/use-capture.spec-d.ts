@@ -8,7 +8,6 @@ import type {
 	FluxUseCapture,
 	FluxUseCaptureAction,
 	UseCaptureOptions,
-	UseHandleCaptureOptions,
 } from "./use-capture";
 
 type Actions = Record<"jump", ActionConfig<"Bool">> &
@@ -31,15 +30,15 @@ describe("FluxUseCapture", () => {
 	});
 
 	it("should return the same narrowed token with an explicit handle", () => {
-		expectTypeOf(useCapture(handle, { action: "jump" })).toEqualTypeOf<JumpToken>();
-		expectTypeOf(useCapture(handle, { action: "move" })).toEqualTypeOf<MoveToken>();
+		expectTypeOf(useCapture({ action: "jump", handle })).toEqualTypeOf<JumpToken>();
+		expectTypeOf(useCapture({ action: "move", handle })).toEqualTypeOf<MoveToken>();
 	});
 
 	it("should accept the options with and without a handle", () => {
 		const options = { debugLabel: "pause-menu", enabled: false };
 
 		expectTypeOf(useCapture("jump", options)).toEqualTypeOf<JumpToken>();
-		expectTypeOf(useCapture(handle, { action: "jump", ...options })).toEqualTypeOf<JumpToken>();
+		expectTypeOf(useCapture({ action: "jump", ...options, handle })).toEqualTypeOf<JumpToken>();
 	});
 
 	it("should expose the reads of the captured action's kind", () => {
@@ -59,27 +58,24 @@ describe("FluxUseCapture", () => {
 
 	it("should take a known action and options, with or without a handle", () => {
 		expectTypeOf<FluxUseCapture<Actions>>().parameters.toEqualTypeOf<
-			| [action: ActionName, options?: undefined | UseCaptureOptions]
-			| [handle: InputHandle, options: UseHandleCaptureOptions<Actions, ActionName>]
+			| [
+					action: ActionName,
+					options?:
+						| Pick<UseCaptureOptions<Actions, ActionName>, "debugLabel" | "enabled">
+						| undefined,
+			  ]
+			| [options: UseCaptureOptions<Actions, ActionName>]
 		>();
 	});
 });
 
 describe("UseCaptureOptions", () => {
 	it("should carry exactly the documented options", () => {
-		expectTypeOf<UseCaptureOptions>().toEqualTypeOf<{
-			readonly debugLabel?: string;
-			readonly enabled?: boolean;
-		}>();
-	});
-});
-
-describe("UseHandleCaptureOptions", () => {
-	it("should carry the action and the documented options", () => {
-		expectTypeOf<UseHandleCaptureOptions<Actions, "jump">>().toEqualTypeOf<{
+		expectTypeOf<UseCaptureOptions<Actions, "jump">>().toEqualTypeOf<{
 			readonly action: "jump";
 			readonly debugLabel?: string;
 			readonly enabled?: boolean;
+			readonly handle?: InputHandle;
 		}>();
 	});
 });

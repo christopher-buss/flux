@@ -45,8 +45,9 @@ function createTestWorld(isDebug = true): TestWorld {
 
 function registerEntity(...contexts: ReadonlyArray<"ui">): TestWorld {
 	const testWorld = createTestWorld();
-	testWorld.flux.register(testWorld.entity, {
+	testWorld.flux.register({
 		contexts: ["gameplay", ...contexts],
+		handle: testWorld.entity,
 		parent: new Instance("Folder"),
 	});
 	return testWorld;
@@ -55,7 +56,7 @@ function registerEntity(...contexts: ReadonlyArray<"ui">): TestWorld {
 function registerWithTags(isDebug: boolean): TestWorld {
 	const testWorld = createTestWorld(isDebug);
 	const { entity, flux } = testWorld;
-	flux.register(entity, { contexts: ["gameplay", "ui"], parent: new Instance("Folder") });
+	flux.register({ contexts: ["gameplay", "ui"], handle: entity, parent: new Instance("Folder") });
 	return testWorld;
 }
 
@@ -85,7 +86,7 @@ describe("fluxJecs", () => {
 		expect(world.has(entity, flux.contexts.gameplay)).toBeTrue();
 		expect(flux.getState(entity).pressed("jump")).toBeFalse();
 
-		flux.simulateAction(entity, { action: "jump", value: true });
+		flux.simulateAction({ action: "jump", handle: entity, value: true });
 		flux.update(FRAME_TIME);
 
 		expect(flux.getState(entity).pressed("jump")).toBeTrue();
@@ -105,7 +106,7 @@ describe("fluxJecs", () => {
 
 		const { entity, flux, world } = createTestWorld();
 		world.add(entity, flux.contexts.gameplay);
-		flux.register(entity, { contexts: ["gameplay"], parent: new Instance("Folder") });
+		flux.register({ contexts: ["gameplay"], handle: entity, parent: new Instance("Folder") });
 
 		expect(world.has(entity, flux.contexts.gameplay)).toBeTrue();
 	});
@@ -130,7 +131,7 @@ describe("fluxJecs", () => {
 		const { entity, flux } = registerEntity();
 
 		expect(() => {
-			flux.register(entity, { contexts: ["ui"], parent: new Instance("Folder") });
+			flux.register({ contexts: ["ui"], handle: entity, parent: new Instance("Folder") });
 		}).toThrow("handle already registered");
 	});
 
@@ -152,7 +153,7 @@ describe("fluxJecs", () => {
 			replication: { transport: "native" },
 		});
 		const entity = world.entity();
-		flux.subscribe(entity, { contexts: ["gameplay"], parent: createServerInstances() });
+		flux.subscribe({ contexts: ["gameplay"], handle: entity, parent: createServerInstances() });
 
 		expect(() => {
 			flux.addContext(entity, "ui");
@@ -164,7 +165,7 @@ describe("fluxJecs", () => {
 			expect.assertions(2);
 
 			const { entity, flux, world } = registerEntity();
-			flux.simulateAction(entity, { action: "jump", value: true });
+			flux.simulateAction({ action: "jump", handle: entity, value: true });
 			flux.update(FRAME_TIME);
 
 			const state = world.get(entity, flux.ActionState);
@@ -296,7 +297,7 @@ describe("fluxJecs", () => {
 
 			const { entity: first, flux, world } = registerEntity();
 			const second = world.entity();
-			flux.register(second, { contexts: ["ui"], parent: new Instance("Folder") });
+			flux.register({ contexts: ["ui"], handle: second, parent: new Instance("Folder") });
 			flux.destroy();
 
 			expect(() => {
@@ -312,7 +313,7 @@ describe("fluxJecs", () => {
 
 			const { entity: first, flux, world } = registerEntity();
 			const second = world.entity();
-			flux.register(second, { contexts: ["ui"], parent: new Instance("Folder") });
+			flux.register({ contexts: ["ui"], handle: second, parent: new Instance("Folder") });
 			flux.destroy();
 
 			expect(world.has(first, flux.ActionState)).toBeFalse();
@@ -350,7 +351,7 @@ describe("fluxJecs", () => {
 
 			const { entity, flux, world } = createTestWorld();
 			const parent = new Instance("Folder");
-			flux.register(entity, { contexts: ["gameplay"], parent });
+			flux.register({ contexts: ["gameplay"], handle: entity, parent });
 			const folder = parent.FindFirstChildOfClass("Folder")!;
 
 			expect(folder.GetChildren()).toHaveLength(1);
@@ -371,7 +372,7 @@ describe("fluxJecs", () => {
 
 			const { entity, flux, world } = createTestWorld();
 			const parent = createServerInstances();
-			const cancel = flux.subscribe(entity, { contexts: ["gameplay"], parent });
+			const cancel = flux.subscribe({ contexts: ["gameplay"], handle: entity, parent });
 			world.delete(entity);
 
 			expect(parent.FindFirstChild("gameplay", true)).toBeDefined();
@@ -396,7 +397,11 @@ describe("fluxJecs", () => {
 				contexts: TEST_CONTEXTS,
 			});
 			const entity = world.entity();
-			flux.register(entity, { contexts: ["gameplay"], parent: new Instance("Folder") });
+			flux.register({
+				contexts: ["gameplay"],
+				handle: entity,
+				parent: new Instance("Folder"),
+			});
 			world.delete(entity);
 
 			expect(onRemove).toHaveBeenCalledWith(entity);
@@ -486,8 +491,12 @@ describe("fluxJecs", () => {
 			});
 			const survivor = world.entity();
 			for (const entity of [doomed, survivor]) {
-				flux.register(entity, { contexts: ["gameplay"], parent: new Instance("Folder") });
-				flux.simulateAction(entity, { action: "jump", value: true });
+				flux.register({
+					contexts: ["gameplay"],
+					handle: entity,
+					parent: new Instance("Folder"),
+				});
+				flux.simulateAction({ action: "jump", handle: entity, value: true });
 			}
 
 			expect(() => {
@@ -505,7 +514,7 @@ describe("fluxJecs", () => {
 			const { entity: first, flux, world } = createTestWorld();
 			const entities = [first, world.entity(), world.entity()];
 			for (const entity of entities) {
-				flux.register(entity, { contexts: ["ui"], parent: new Instance("Folder") });
+				flux.register({ contexts: ["ui"], handle: entity, parent: new Instance("Folder") });
 			}
 
 			const deleted = new Array<Entity>();
@@ -532,7 +541,7 @@ describe("fluxJecs", () => {
 				world.delete(entity);
 
 				expect(() => {
-					flux[method](entity, { contexts: ["gameplay"], parent });
+					flux[method]({ contexts: ["gameplay"], handle: entity, parent });
 				}).toThrow("entity is not in the world");
 				expect(flux.getHandleStatus(entity)).toBe("ended");
 				expect(parent.GetChildren()).toBeEmpty();
@@ -545,13 +554,17 @@ describe("fluxJecs", () => {
 			const { entity, flux, world } = registerEntity();
 			world.delete(entity);
 			const recycled = world.entity();
-			flux.register(recycled, { contexts: ["ui"], parent: new Instance("Folder") });
+			flux.register({ contexts: ["ui"], handle: recycled, parent: new Instance("Folder") });
 
 			expect(flux.getContexts(recycled)).toStrictEqual(["ui"]);
 
 			world.delete(recycled);
 			world.entity(entity);
-			flux.register(entity, { contexts: ["gameplay"], parent: new Instance("Folder") });
+			flux.register({
+				contexts: ["gameplay"],
+				handle: entity,
+				parent: new Instance("Folder"),
+			});
 
 			expect(flux.getContexts(entity)).toStrictEqual(["gameplay"]);
 			expect(flux.getHandleStatus(recycled)).toBe("ended");
@@ -571,8 +584,9 @@ describe("fluxJecs", () => {
 				});
 
 				expect(() => {
-					flux.register(entity, {
+					flux.register({
 						contexts: ["gameplay", "ui"],
+						handle: entity,
 						parent: new Instance("Folder"),
 					});
 				}).never.toThrow();
@@ -587,7 +601,11 @@ describe("fluxJecs", () => {
 
 				const { entity, flux, world } = createTestWorld();
 				world.set(flux.ActionState, OnRemove, () => {});
-				flux.register(entity, { contexts: ["gameplay"], parent: new Instance("Folder") });
+				flux.register({
+					contexts: ["gameplay"],
+					handle: entity,
+					parent: new Instance("Folder"),
+				});
 				world.delete(entity);
 
 				expect(() => {
@@ -602,7 +620,11 @@ describe("fluxJecs", () => {
 
 			const { entity, flux, world } = registerEntity();
 			flux.destroy();
-			flux.register(entity, { contexts: ["gameplay"], parent: new Instance("Folder") });
+			flux.register({
+				contexts: ["gameplay"],
+				handle: entity,
+				parent: new Instance("Folder"),
+			});
 			world.delete(entity);
 
 			expect(flux.getHandleStatus(entity)).toBe("registered");
@@ -635,8 +657,9 @@ describe("fluxJecs", () => {
 			const testWorld = registerWithTags(isDebug);
 			const { entity: first, flux, world } = testWorld;
 			const second = world.entity();
-			flux.register(second, {
+			flux.register({
 				contexts: ["gameplay", "ui"],
+				handle: second,
 				parent: new Instance("Folder"),
 			});
 			const health = world.component<number>();
@@ -671,7 +694,7 @@ describe("fluxJecs", () => {
 			const testWorld = registerWithTags(isDebug);
 			const { entity, flux, world } = testWorld;
 			world.remove(entity, flux.ActionState);
-			flux.register(entity, { contexts: ["ui"], parent: new Instance("Folder") });
+			flux.register({ contexts: ["ui"], handle: entity, parent: new Instance("Folder") });
 
 			expect(listTags(testWorld, entity)).toStrictEqual(["ui"]);
 
@@ -726,8 +749,9 @@ describe("fluxJecs", () => {
 			const testWorld = registerWithTags(isDebug);
 			const { entity: first, flux, world } = testWorld;
 			const second = world.entity();
-			flux.register(second, {
+			flux.register({
 				contexts: ["gameplay", "ui"],
+				handle: second,
 				parent: new Instance("Folder"),
 			});
 			world.remove(first, flux.ActionState);
@@ -739,7 +763,11 @@ describe("fluxJecs", () => {
 				for (const entity of waiting) {
 					waiting.delete(entity);
 					registered.push(entity);
-					flux.register(entity, { contexts: ["ui"], parent: new Instance("Folder") });
+					flux.register({
+						contexts: ["ui"],
+						handle: entity,
+						parent: new Instance("Folder"),
+					});
 				}
 			});
 			flux.update(FRAME_TIME);
@@ -757,7 +785,11 @@ describe("fluxJecs", () => {
 
 			expect(flux.getHandleStatus(entity)).toBe("unknown");
 
-			flux.register(entity, { contexts: ["gameplay"], parent: new Instance("Folder") });
+			flux.register({
+				contexts: ["gameplay"],
+				handle: entity,
+				parent: new Instance("Folder"),
+			});
 
 			expect(flux.getHandleStatus(entity)).toBe("registered");
 
@@ -781,7 +813,7 @@ describe("fluxJecs", () => {
 			expect(flux.getHandleStatus(entity)).toBe("ended");
 			expect(flux.getHandleStatus(successor)).toBe("unknown");
 
-			flux.register(successor, { contexts: ["ui"], parent: new Instance("Folder") });
+			flux.register({ contexts: ["ui"], handle: successor, parent: new Instance("Folder") });
 			flux.unregister(successor);
 
 			expect(flux.getHandleStatus(entity)).toBe("ended");
@@ -832,8 +864,9 @@ describe("fluxJecs", () => {
 			expect.assertions(5);
 
 			const { entity, flux, world } = createTestWorld();
-			const cancel = flux.subscribe(entity, {
+			const cancel = flux.subscribe({
 				contexts: ["gameplay"],
+				handle: entity,
 				parent: createServerInstances(),
 			});
 
@@ -852,8 +885,9 @@ describe("fluxJecs", () => {
 			expect.assertions(1);
 
 			const { entity, flux, world } = createTestWorld();
-			flux.subscribe(entity, {
+			flux.subscribe({
 				contexts: ["gameplay", "ui"],
+				handle: entity,
 				parent: createServerInstances(),
 			});
 
@@ -865,10 +899,10 @@ describe("fluxJecs", () => {
 
 			const { entity, flux } = createTestWorld();
 			const parent = createServerInstances();
-			flux.subscribe(entity, { contexts: ["gameplay"], parent });
+			flux.subscribe({ contexts: ["gameplay"], handle: entity, parent });
 
 			expect(() => {
-				flux.subscribe(entity, { contexts: ["gameplay"], parent });
+				flux.subscribe({ contexts: ["gameplay"], handle: entity, parent });
 			}).toThrow("handle already registered");
 		});
 	});
@@ -888,16 +922,20 @@ describe("fluxJecs", () => {
 
 			const { entity, flux } = registerEntity();
 
-			expect(flux.getBindings(entity, { action: "jump" })).toStrictEqual([
+			expect(flux.getBindings({ action: "jump", handle: entity })).toStrictEqual([
 				Enum.KeyCode.Space,
 			]);
 			expect(
-				flux.getBindingsForPlatform(entity, { action: "jump", platform: "keyboard" }),
+				flux.getBindingsForPlatform({
+					action: "jump",
+					handle: entity,
+					platform: "keyboard",
+				}),
 			).toStrictEqual([Enum.KeyCode.Space]);
 			expect(flux.getAllBindings(entity).move).toStrictEqual([Enum.KeyCode.W]);
-			expect(flux.getBindingOrigin(entity, { action: "jump", platform: "keyboard" })).toBe(
-				"default",
-			);
+			expect(
+				flux.getBindingOrigin({ action: "jump", handle: entity, platform: "keyboard" }),
+			).toBe("default");
 		});
 
 		it("should read the bindings of one context", () => {
@@ -905,21 +943,23 @@ describe("fluxJecs", () => {
 
 			const { entity, flux } = registerEntity();
 
-			expect(flux.getBindings(entity, { action: "jump", context: "ui" })).toStrictEqual([
-				Enum.KeyCode.Return,
-			]);
 			expect(
-				flux.getBindingsForPlatform(entity, {
+				flux.getBindings({ action: "jump", context: "ui", handle: entity }),
+			).toStrictEqual([Enum.KeyCode.Return]);
+			expect(
+				flux.getBindingsForPlatform({
 					action: "jump",
 					context: "ui",
+					handle: entity,
 					platform: "keyboard",
 				}),
 			).toStrictEqual([Enum.KeyCode.Return]);
 			expect(flux.getAllBindings(entity, "ui").jump).toStrictEqual([Enum.KeyCode.Return]);
 			expect(
-				flux.getBindingOrigin(entity, {
+				flux.getBindingOrigin({
 					action: "move",
 					context: "ui",
+					handle: entity,
 					platform: "keyboard",
 				}),
 			).toBe("undeclared");
@@ -940,16 +980,18 @@ describe("fluxJecs", () => {
 			expect.assertions(3);
 
 			const { entity, flux } = registerEntity();
-			flux.rebind(entity, { action: "jump", bindings: [Enum.KeyCode.J] });
+			flux.rebind({ action: "jump", bindings: [Enum.KeyCode.J], handle: entity });
 
-			expect(flux.getBindings(entity, { action: "jump" })).toStrictEqual([Enum.KeyCode.J]);
-			expect(flux.getBindingOrigin(entity, { action: "jump", platform: "keyboard" })).toBe(
-				"override",
-			);
+			expect(flux.getBindings({ action: "jump", handle: entity })).toStrictEqual([
+				Enum.KeyCode.J,
+			]);
+			expect(
+				flux.getBindingOrigin({ action: "jump", handle: entity, platform: "keyboard" }),
+			).toBe("override");
 
 			flux.resetBindings(entity, "jump");
 
-			expect(flux.getBindings(entity, { action: "jump" })).toStrictEqual([
+			expect(flux.getBindings({ action: "jump", handle: entity })).toStrictEqual([
 				Enum.KeyCode.Space,
 			]);
 		});
@@ -958,33 +1000,39 @@ describe("fluxJecs", () => {
 			expect.assertions(4);
 
 			const { entity, flux } = registerEntity();
-			flux.rebindForPlatform(entity, {
+			flux.rebindForPlatform({
 				action: "jump",
 				bindings: [Enum.KeyCode.ButtonY],
+				handle: entity,
 				platform: "gamepad",
 			});
 
 			expect(
-				flux.getBindingsForPlatform(entity, { action: "jump", platform: "gamepad" }),
+				flux.getBindingsForPlatform({
+					action: "jump",
+					handle: entity,
+					platform: "gamepad",
+				}),
 			).toStrictEqual([Enum.KeyCode.ButtonY]);
 
-			flux.resetBindingsForPlatform(entity, { action: "jump", platform: "gamepad" });
+			flux.resetBindingsForPlatform({ action: "jump", handle: entity, platform: "gamepad" });
 
-			expect(flux.getBindingOrigin(entity, { action: "jump", platform: "gamepad" })).toBe(
-				"default",
-			);
+			expect(
+				flux.getBindingOrigin({ action: "jump", handle: entity, platform: "gamepad" }),
+			).toBe("default");
 
-			flux.rebindForPlatform(entity, {
+			flux.rebindForPlatform({
 				action: "jump",
 				bindings: [Enum.KeyCode.ButtonY],
+				handle: entity,
 				platform: "gamepad",
 			});
 			flux.resetAllBindingsForPlatform(entity, "gamepad");
 
-			expect(flux.getBindingOrigin(entity, { action: "jump", platform: "gamepad" })).toBe(
-				"default",
-			);
-			expect(flux.getBindings(entity, { action: "jump" })).toStrictEqual([
+			expect(
+				flux.getBindingOrigin({ action: "jump", handle: entity, platform: "gamepad" }),
+			).toBe("default");
+			expect(flux.getBindings({ action: "jump", handle: entity })).toStrictEqual([
 				Enum.KeyCode.Space,
 			]);
 		});
@@ -994,21 +1042,29 @@ describe("fluxJecs", () => {
 
 			const { entity: source, flux, world } = registerEntity();
 			const target = world.entity();
-			flux.register(target, { contexts: ["gameplay"], parent: new Instance("Folder") });
-			flux.rebind(source, { action: "jump", bindings: [Enum.KeyCode.J] });
+			flux.register({
+				contexts: ["gameplay"],
+				handle: target,
+				parent: new Instance("Folder"),
+			});
+			flux.rebind({ action: "jump", bindings: [Enum.KeyCode.J], handle: source });
 			flux.loadBindings(target, flux.serializeBindings(source));
 
-			expect(flux.getBindings(target, { action: "jump" })).toStrictEqual([Enum.KeyCode.J]);
+			expect(flux.getBindings({ action: "jump", handle: target })).toStrictEqual([
+				Enum.KeyCode.J,
+			]);
 
 			flux.resetAllBindings(target);
 
-			expect(flux.getBindings(target, { action: "jump" })).toStrictEqual([
+			expect(flux.getBindings({ action: "jump", handle: target })).toStrictEqual([
 				Enum.KeyCode.Space,
 			]);
 
 			flux.rebindAll(target, flux.serializeBindings(source));
 
-			expect(flux.getBindings(target, { action: "jump" })).toStrictEqual([Enum.KeyCode.J]);
+			expect(flux.getBindings({ action: "jump", handle: target })).toStrictEqual([
+				Enum.KeyCode.J,
+			]);
 		});
 	});
 });

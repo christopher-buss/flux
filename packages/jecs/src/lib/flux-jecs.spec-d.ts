@@ -9,7 +9,7 @@ import type {
 	InputHandle,
 	RebindOptions,
 	RebindPlatform,
-	RegisterOptions,
+	RegisterAsOptions,
 	SimulateActionOptions,
 } from "@rbxts/flux";
 import { bool, defineActions, defineContexts, direction2d } from "@rbxts/flux";
@@ -77,20 +77,32 @@ describe("FluxJecs", () => {
 	describe("register", () => {
 		it("should take an entity, a parent and one or more known context names", () => {
 			expectTypeOf<Parameters<Flux["register"]>>().toEqualTypeOf<
-				[entity: Entity, options: RegisterOptions<ContextName>]
+				[options: RegisterAsOptions<ContextName, Entity>]
 			>();
 		});
 
 		it("should reject no context and an unknown context", () => {
-			type Scope = Parameters<Flux["register"]>[1];
+			type Scope = Parameters<Flux["register"]>[0];
 
-			expectTypeOf<{ contexts: ["gameplay", "ui"]; parent: Instance }>().toExtend<Scope>();
-			expectTypeOf<{ contexts: []; parent: Instance }>().not.toExtend<Scope>();
-			expectTypeOf<{ contexts: ["menu"]; parent: Instance }>().not.toExtend<Scope>();
+			expectTypeOf<{
+				contexts: ["gameplay", "ui"];
+				handle: Entity;
+				parent: Instance;
+			}>().toExtend<Scope>();
+			expectTypeOf<{
+				contexts: [];
+				handle: Entity;
+				parent: Instance;
+			}>().not.toExtend<Scope>();
+			expectTypeOf<{
+				contexts: ["menu"];
+				handle: Entity;
+				parent: Instance;
+			}>().not.toExtend<Scope>();
 		});
 
 		it("should accept the tag that world.entity returns", () => {
-			expectTypeOf(entity).toExtend<Parameters<Flux["register"]>[0]>();
+			expectTypeOf(entity).toExtend<Parameters<Flux["register"]>[0]["handle"]>();
 		});
 
 		it("should return void", () => {
@@ -107,7 +119,7 @@ describe("FluxJecs", () => {
 	describe("subscribe", () => {
 		it("should take an entity, a parent and one or more known context names", () => {
 			expectTypeOf<Parameters<Flux["subscribe"]>>().toEqualTypeOf<
-				[entity: Entity, options: RegisterOptions<ContextName>]
+				[options: RegisterAsOptions<ContextName, Entity>]
 			>();
 		});
 
@@ -161,19 +173,19 @@ describe("FluxJecs", () => {
 	describe("simulateAction", () => {
 		it("should take the value type of the action", () => {
 			expectTypeOf<Parameters<typeof flux.simulateAction<"jump">>>().toEqualTypeOf<
-				[entity: Entity, options: SimulateActionOptions<typeof actions, "jump">]
+				[options: SimulateActionOptions<typeof actions, "jump", Entity>]
 			>();
 			expectTypeOf<
-				Parameters<typeof flux.simulateAction<"move">>[1]["value"]
+				Parameters<typeof flux.simulateAction<"move">>[0]["value"]
 			>().toEqualTypeOf<Vector2>();
-			expectTypeOf<{ action: "jump"; value: Vector2 }>().not.toExtend<
-				Parameters<typeof flux.simulateAction<"jump">>[1]
+			expectTypeOf<{ action: "jump"; handle: Entity; value: Vector2 }>().not.toExtend<
+				Parameters<typeof flux.simulateAction<"jump">>[0]
 			>();
 		});
 
 		it("should reject invalid action name", () => {
 			expectTypeOf<
-				Parameters<Flux["simulateAction"]>[1]["action"]
+				Parameters<Flux["simulateAction"]>[0]["action"]
 			>().toEqualTypeOf<ActionName>();
 		});
 	});
@@ -182,8 +194,7 @@ describe("FluxJecs", () => {
 		it("should accept entity for binding reads", () => {
 			expectTypeOf<Flux["getBindings"]>().toEqualTypeOf<
 				(
-					entity: Entity,
-					options: GetBindingsOptions<typeof actions, ContextName>,
+					options: GetBindingsOptions<typeof actions, ContextName, Entity>,
 				) => ReadonlyArray<BindingLike>
 			>();
 			expectTypeOf<Flux["getAllBindings"]>().toEqualTypeOf<
@@ -200,14 +211,12 @@ describe("FluxJecs", () => {
 		it("should accept touch, which cannot be written per platform", () => {
 			expectTypeOf<Flux["getBindingsForPlatform"]>().toEqualTypeOf<
 				(
-					entity: Entity,
-					options: GetPlatformBindingsOptions<typeof actions, ContextName>,
+					options: GetPlatformBindingsOptions<typeof actions, ContextName, Entity>,
 				) => ReadonlyArray<BindingLike>
 			>();
 			expectTypeOf<Flux["getBindingOrigin"]>().toEqualTypeOf<
 				(
-					entity: Entity,
-					options: GetPlatformBindingsOptions<typeof actions, ContextName>,
+					options: GetPlatformBindingsOptions<typeof actions, ContextName, Entity>,
 				) => BindingOrigin
 			>();
 		});
@@ -244,7 +253,7 @@ describe("FluxJecs", () => {
 	describe("rebind", () => {
 		it("should accept only bindings that match the action type", () => {
 			expectTypeOf<Parameters<typeof flux.rebind<"jump">>>().toEqualTypeOf<
-				[entity: Entity, options: RebindOptions<typeof actions, "jump">]
+				[options: RebindOptions<typeof actions, "jump", Entity>]
 			>();
 		});
 
@@ -256,20 +265,24 @@ describe("FluxJecs", () => {
 				up: Enum.KeyCode;
 			}
 
-			expectTypeOf<{ action: "jump"; bindings: Array<Direction2dPreset> }>().not.toExtend<
-				Parameters<typeof flux.rebind<"jump">>[1]
-			>();
-			expectTypeOf<{ action: "move"; bindings: Array<Direction2dPreset> }>().toExtend<
-				Parameters<typeof flux.rebind<"move">>[1]
-			>();
+			expectTypeOf<{
+				action: "jump";
+				bindings: Array<Direction2dPreset>;
+				handle: Entity;
+			}>().not.toExtend<Parameters<typeof flux.rebind<"jump">>[0]>();
+			expectTypeOf<{
+				action: "move";
+				bindings: Array<Direction2dPreset>;
+				handle: Entity;
+			}>().toExtend<Parameters<typeof flux.rebind<"move">>[0]>();
 		});
 
 		it("should reject touch for rebindForPlatform", () => {
 			expectTypeOf<
-				Parameters<Flux["rebindForPlatform"]>[1]["platform"]
+				Parameters<Flux["rebindForPlatform"]>[0]["platform"]
 			>().toEqualTypeOf<RebindPlatform>();
 			expectTypeOf<"touch">().not.toExtend<
-				Parameters<Flux["rebindForPlatform"]>[1]["platform"]
+				Parameters<Flux["rebindForPlatform"]>[0]["platform"]
 			>();
 		});
 	});
@@ -282,8 +295,9 @@ describe("FluxJecs", () => {
 });
 
 describe("FluxJecs coverage of FluxCore", () => {
+	type TakesHandle = [InputHandle | { readonly handle: InputHandle }, ...Array<unknown>];
 	type HandleMethods = {
-		[K in keyof Core]: Parameters<Core[K]> extends [InputHandle, ...Array<unknown>] ? K : never;
+		[K in keyof Core]: Parameters<Core[K]> extends TakesHandle ? K : never;
 	}[keyof Core];
 
 	it("should find the FluxCore methods that take a handle", () => {
@@ -300,11 +314,7 @@ describe("FluxJecs coverage of FluxCore", () => {
 	it("should take an Entity where FluxCore takes a handle", () => {
 		type Methods = Omit<Flux, "ActionState" | "contexts" | "core">;
 		type NotEntity = {
-			[K in keyof Methods]: Parameters<Methods[K]> extends [infer First, ...Array<unknown>]
-				? First extends InputHandle
-					? K
-					: never
-				: never;
+			[K in keyof Methods]: Parameters<Methods[K]> extends TakesHandle ? K : never;
 		}[keyof Methods];
 
 		expectTypeOf<NotEntity>().toBeNever();

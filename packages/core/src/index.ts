@@ -47,6 +47,7 @@ export type {
 	InputHandle,
 	RebindOptions,
 	RebindPlatformOptions,
+	RegisterAsOptions,
 	RegisterOptions,
 	ResetPlatformOptions,
 	SimulateActionOptions,

@@ -32,8 +32,9 @@ describe("input platform", () => {
 		});
 
 		setInputPlatformOverride("gamepad");
-		const shown = core.getBindingsForPlatform(handle, {
+		const shown = core.getBindingsForPlatform({
 			action: "jump",
+			handle,
 			platform: getInputPlatform(),
 		});
 

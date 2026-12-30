@@ -16,7 +16,7 @@ import type {
 	RebindOptions,
 	RebindPlatform,
 	RebindPlatformOptions,
-	RegisterOptions,
+	RegisterAsOptions,
 	ResetPlatformOptions,
 	SimulateActionOptions,
 } from "@rbxts/flux";
@@ -60,7 +60,7 @@ export interface FluxJecsOptions<
  *
  * ```ts
  * const flux = new FluxJecs(world, { actions, contexts });
- * flux.register(entity, { contexts: ["gameplay"], parent: player });
+ * flux.register({ contexts: ["gameplay"], handle: entity, parent: player });
  *
  * RunService.PreSimulation.Connect((deltaTime) => {
  * 	flux.update(deltaTime);
@@ -159,46 +159,42 @@ export class FluxJecs<
 	/**
 	 * Tells where the bindings of an action on one platform come from.
 	 *
-	 * @param entity - The entity to query.
-	 * @param options - The action, the platform and the context to read.
+	 * @param options - The entity, the action, the platform and the context to
+	 *   read.
 	 * @returns `"undeclared"`, `"override"`, or `"default"`.
 	 * @see FluxCore.getBindingOrigin
 	 */
 	public getBindingOrigin(
-		entity: Entity,
-		options: GetPlatformBindingsOptions<T, keyof C & string>,
+		options: GetPlatformBindingsOptions<T, keyof C & string, Entity>,
 	): BindingOrigin {
-		return this.core.getBindingOrigin(toHandle(entity), options);
+		return this.core.getBindingOrigin(toCoreOptions(options));
 	}
 
 	/**
 	 * Returns the bindings that apply now for an action.
 	 *
-	 * @param entity - The entity to query.
-	 * @param options - The action and the context to read.
+	 * @param options - The entity, the action and the context to read.
 	 * @returns The bindings of the action.
 	 * @see FluxCore.getBindings
 	 */
 	public getBindings(
-		entity: Entity,
-		options: GetBindingsOptions<T, keyof C & string>,
+		options: GetBindingsOptions<T, keyof C & string, Entity>,
 	): ReadonlyArray<BindingLike> {
-		return this.core.getBindings(toHandle(entity), options);
+		return this.core.getBindings(toCoreOptions(options));
 	}
 
 	/**
 	 * Returns the bindings that apply now for an action on one platform.
 	 *
-	 * @param entity - The entity to query.
-	 * @param options - The action, the platform and the context to read.
+	 * @param options - The entity, the action, the platform and the context to
+	 *   read.
 	 * @returns The bindings of that platform.
 	 * @see FluxCore.getBindingsForPlatform
 	 */
 	public getBindingsForPlatform(
-		entity: Entity,
-		options: GetPlatformBindingsOptions<T, keyof C & string>,
+		options: GetPlatformBindingsOptions<T, keyof C & string, Entity>,
 	): ReadonlyArray<BindingLike> {
-		return this.core.getBindingsForPlatform(toHandle(entity), options);
+		return this.core.getBindingsForPlatform(toCoreOptions(options));
 	}
 
 	/**
@@ -318,13 +314,12 @@ export class FluxJecs<
 	 * Replaces the bindings of an action on every platform.
 	 *
 	 * @template A - The action name.
-	 * @param entity - The entity to rebind.
-	 * @param options - The action to rebind, and its new bindings.
+	 * @param options - The entity, the action to rebind, and its new bindings.
 	 * @throws If the entity is subscribed.
 	 * @see FluxCore.rebind
 	 */
-	public rebind<A extends AllActions<T>>(entity: Entity, options: RebindOptions<T, A>): void {
-		this.core.rebind(toHandle(entity), options);
+	public rebind<A extends AllActions<T>>(options: RebindOptions<T, A, Entity>): void {
+		this.core.rebind(toCoreOptions(options));
 	}
 
 	/**
@@ -345,16 +340,15 @@ export class FluxJecs<
 	 * do not change.
 	 *
 	 * @template A - The action name.
-	 * @param entity - The entity to rebind.
-	 * @param options - The action to rebind, the platform, and its new bindings.
+	 * @param options - The entity, the action to rebind, the platform, and its new
+	 *   bindings.
 	 * @throws If the entity is subscribed.
 	 * @see FluxCore.rebindForPlatform
 	 */
 	public rebindForPlatform<A extends AllActions<T>>(
-		entity: Entity,
-		options: RebindPlatformOptions<T, A>,
+		options: RebindPlatformOptions<T, A, Entity>,
 	): void {
-		this.core.rebindForPlatform(toHandle(entity), options);
+		this.core.rebindForPlatform(toCoreOptions(options));
 	}
 
 	/**
@@ -365,14 +359,15 @@ export class FluxJecs<
 	 * each context. When you delete the entity or remove that component, flux
 	 * unregisters the entity and destroys the instances.
 	 *
-	 * @param entity - The entity to register.
-	 * @param options - The contexts to activate, and the parent of the instances.
+	 * @param options - The entity as the handle, the contexts to activate, and the
+	 *   parent of the instances.
 	 * @throws If the world does not contain the entity, such as after a delete.
 	 * @throws If the entity is already registered.
 	 */
-	public register(entity: Entity, options: RegisterOptions<keyof C & string>): void {
+	public register(options: RegisterAsOptions<keyof C & string, Entity>): void {
+		const entity = options.handle;
 		this.prepare(entity);
-		this.core.registerAs(toHandle(entity), options);
+		this.core.registerAs(toCoreOptions(options));
 		this.addInput(entity);
 	}
 
@@ -426,13 +421,12 @@ export class FluxJecs<
 	/**
 	 * Removes the binding override of one action on one platform.
 	 *
-	 * @param entity - The entity to reset.
-	 * @param options - The action and the platform to reset.
+	 * @param options - The entity, the action and the platform to reset.
 	 * @throws If the entity is subscribed.
 	 * @see FluxCore.resetBindingsForPlatform
 	 */
-	public resetBindingsForPlatform(entity: Entity, options: ResetPlatformOptions<T>): void {
-		this.core.resetBindingsForPlatform(toHandle(entity), options);
+	public resetBindingsForPlatform(options: ResetPlatformOptions<T, Entity>): void {
+		this.core.resetBindingsForPlatform(toCoreOptions(options));
 	}
 
 	/**
@@ -451,14 +445,12 @@ export class FluxJecs<
 	 * Injects a synthetic action value for testing or replay.
 	 *
 	 * @template A - The action name.
-	 * @param entity - The entity to simulate on.
-	 * @param options - The action to simulate, and the value to inject.
+	 * @param options - The entity, the action to simulate, and the value to inject.
 	 */
 	public simulateAction<A extends AllActions<T>>(
-		entity: Entity,
-		options: SimulateActionOptions<T, A>,
+		options: SimulateActionOptions<T, A, Entity>,
 	): void {
-		this.core.simulateAction(toHandle(entity), options);
+		this.core.simulateAction(toCoreOptions(options));
 	}
 
 	/**
@@ -469,9 +461,8 @@ export class FluxJecs<
 	 * each context. When you delete the entity or remove that component, flux
 	 * unregisters the entity, and another one can subscribe to the parent.
 	 *
-	 * @param entity - The entity to register.
-	 * @param options - The contexts to subscribe to, and the parent of the
-	 *   instances that the server created.
+	 * @param options - The entity as the handle, the contexts to subscribe to, and
+	 *   the parent of the instances that the server created.
 	 * @returns A cancel function that stops the search for contexts and actions
 	 * that arrive later.
 	 * @throws If the world does not contain the entity, such as after a delete.
@@ -479,9 +470,10 @@ export class FluxJecs<
 	 * @throws If another entity subscribes to the same parent. Read the input of
 	 *   that entity, or give each entity of the server its own Folder.
 	 */
-	public subscribe(entity: Entity, options: RegisterOptions<keyof C & string>): () => void {
+	public subscribe(options: RegisterAsOptions<keyof C & string, Entity>): () => void {
+		const entity = options.handle;
 		this.prepare(entity);
-		const cancel = this.core.subscribeAs(toHandle(entity), options);
+		const cancel = this.core.subscribeAs(toCoreOptions(options));
 		this.addInput(entity);
 		return cancel;
 	}
@@ -590,4 +582,11 @@ function createContextTags<Name extends string>(
 function toHandle(entity: Entity): InputHandle {
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- An entity and a handle are two brands of the same number.
 	return entity as unknown as InputHandle;
+}
+
+function toCoreOptions<Options extends { readonly handle: Entity }>(
+	options: Options,
+): Omit<Options, "handle"> & { readonly handle: InputHandle } {
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- An entity and a handle are two brands of the same number.
+	return options as unknown as Omit<Options, "handle"> & { readonly handle: InputHandle };
 }

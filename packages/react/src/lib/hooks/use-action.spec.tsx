@@ -74,12 +74,12 @@ describe("useAction", () => {
 
 			expect(getRenderCount()).toBe(1);
 
-			core.simulateAction(handle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
 			updateAndFlush();
 
 			expect(getRenderCount()).toBe(2);
 
-			core.simulateAction(handle, { action: "jump", value: false });
+			core.simulateAction({ action: "jump", handle, value: false });
 			updateAndFlush();
 
 			expect(getRenderCount()).toBe(3);
@@ -89,13 +89,13 @@ describe("useAction", () => {
 			expect.assertions(2);
 
 			const { core, getRenderCount, handle, updateAndFlush } = countRenders(selectJump);
-			core.simulateAction(handle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
 			updateAndFlush();
 
 			expect(getRenderCount()).toBe(2);
 
 			for (const _ of $range(1, 3)) {
-				core.simulateAction(handle, { action: "jump", value: true });
+				core.simulateAction({ action: "jump", handle, value: true });
 				updateAndFlush();
 			}
 
@@ -111,12 +111,12 @@ describe("useAction", () => {
 
 			expect(getRenderCount()).toBe(1);
 
-			core.simulateAction(handle, { action: "throttle", value: 0.75 });
+			core.simulateAction({ action: "throttle", handle, value: 0.75 });
 			updateAndFlush();
 
 			expect(getRenderCount()).toBe(2);
 
-			core.simulateAction(handle, { action: "throttle", value: 0.75 });
+			core.simulateAction({ action: "throttle", handle, value: 0.75 });
 			updateAndFlush();
 
 			expect(getRenderCount()).toBe(2);
@@ -150,7 +150,7 @@ describe("useAction", () => {
 
 			expect([rendersX.get(), rendersY.get()]).toStrictEqual([1, 1]);
 
-			core.simulateAction(handle, { action: "move", value: new Vector2(1, 0) });
+			core.simulateAction({ action: "move", handle, value: new Vector2(1, 0) });
 			updateAndFlush();
 
 			expect([rendersX.get(), rendersY.get()]).toStrictEqual([2, 1]);
@@ -162,13 +162,13 @@ describe("useAction", () => {
 			const { core, getRenderCount, handle, updateAndFlush } = countRenders((state) => {
 				return state.direction2d("move");
 			});
-			core.simulateAction(handle, { action: "move", value: new Vector2(0.5, 0.5) });
+			core.simulateAction({ action: "move", handle, value: new Vector2(0.5, 0.5) });
 			updateAndFlush();
 
 			expect(getRenderCount()).toBe(2);
 
 			for (const _ of $range(1, 3)) {
-				core.simulateAction(handle, { action: "move", value: new Vector2(0.5, 0.5) });
+				core.simulateAction({ action: "move", handle, value: new Vector2(0.5, 0.5) });
 				updateAndFlush();
 			}
 
@@ -218,7 +218,7 @@ describe("useAction", () => {
 			const { core, FluxProvider, handle, register, updateAndFlush, useAction } =
 				createActionHook();
 			const secondHandle = register("gameplay");
-			core.simulateAction(handle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
 			updateAndFlush();
 
 			function Probe({ target }: { readonly target: InputHandle }): React.ReactNode {
@@ -246,7 +246,7 @@ describe("useAction", () => {
 			expect.assertions(2);
 
 			const { core, FluxProvider, handle, updateAndFlush, useAction } = createActionHook();
-			core.simulateAction(handle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
 			updateAndFlush();
 
 			function Probe({ selector }: { readonly selector: typeof selectJump }) {
@@ -276,7 +276,7 @@ describe("useAction", () => {
 			const { core, flush, FluxProvider, handle, JumpProbe, register, updateAndFlush } =
 				createActionHook();
 			const secondHandle = register("gameplay");
-			core.simulateAction(handle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
 			updateAndFlush();
 
 			const { queryByText, rerender } = render(
@@ -318,7 +318,7 @@ describe("useAction", () => {
 					<Probe label="b" target={explicitB} />
 				</FluxProvider>,
 			);
-			core.simulateAction(explicitA, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle: explicitA, value: true });
 			updateAndFlush();
 
 			expect(queryByText("a:true")).toBeDefined();
@@ -346,13 +346,13 @@ describe("useAction", () => {
 
 			expect(queryByText("false|false")).toBeDefined();
 
-			core.simulateAction(handle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
 			updateAndFlush();
 
 			expect(queryByText("true|false")).toBeDefined();
 
-			core.simulateAction(handle, { action: "jump", value: true });
-			core.simulateAction(explicitHandle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
+			core.simulateAction({ action: "jump", handle: explicitHandle, value: true });
 			updateAndFlush();
 
 			expect(queryByText("true|true")).toBeDefined();
@@ -365,7 +365,7 @@ describe("useAction", () => {
 				createActionHook();
 			const secondHandle = register("gameplay");
 			const explicitHandle = register("gameplay");
-			core.simulateAction(explicitHandle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle: explicitHandle, value: true });
 			updateAndFlush();
 
 			function Explicit(): React.ReactNode {
@@ -410,13 +410,13 @@ describe("useAction", () => {
 					<Probe label="kept" target={handle} />
 				</FluxProvider>,
 			);
-			core.simulateAction(removed, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle: removed, value: true });
 			updateAndFlush();
 
 			expect(queryByText("removed:true")).toBeDefined();
 
 			core.unregister(removed);
-			core.simulateAction(handle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
 			updateAndFlush();
 
 			expect(queryByText("removed:false")).toBeDefined();
@@ -437,8 +437,12 @@ describe("useAction", () => {
 
 			expect(queryByText("late:false")).toBeDefined();
 
-			core.registerAs(late, { contexts: ["gameplay"], parent: new Instance("Folder") });
-			core.simulateAction(late, { action: "jump", value: true });
+			core.registerAs({
+				contexts: ["gameplay"],
+				handle: late,
+				parent: new Instance("Folder"),
+			});
+			core.simulateAction({ action: "jump", handle: late, value: true });
 			updateAndFlush();
 
 			expect(queryByText("late:true")).toBeDefined();
@@ -486,7 +490,7 @@ describe("useAction", () => {
 					<JumpProbe label="jump" />
 				</FluxProvider>,
 			);
-			core.simulateAction(handle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
 			updateAndFlush();
 
 			expect(queryByText("jump:true")).toBeDefined();
@@ -544,8 +548,12 @@ describe("useAction", () => {
 
 			expect(queryByText("late:false")).toBeDefined();
 
-			core.registerAs(late, { contexts: ["gameplay"], parent: new Instance("Folder") });
-			core.simulateAction(late, { action: "jump", value: true });
+			core.registerAs({
+				contexts: ["gameplay"],
+				handle: late,
+				parent: new Instance("Folder"),
+			});
+			core.simulateAction({ action: "jump", handle: late, value: true });
 			updateAndFlush();
 
 			expect(queryByText("late:true")).toBeDefined();
@@ -568,7 +576,7 @@ describe("useAction", () => {
 			expect(queryByText("jump:false")).toBeDefined();
 
 			core.addContext(handle, "gameplay");
-			core.simulateAction(handle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
 			updateAndFlush();
 
 			expect(queryByText("jump:true")).toBeDefined();
@@ -592,12 +600,12 @@ describe("useAction", () => {
 
 			expect(queryByText("jump:false")).toBeDefined();
 
-			core.simulateAction(handle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
 			updateAndFlush();
 
 			expect(queryByText("jump:true")).toBeDefined();
 
-			core.simulateAction(handle, { action: "jump", value: false });
+			core.simulateAction({ action: "jump", handle, value: false });
 			updateAndFlush();
 
 			expect(queryByText("jump:false")).toBeDefined();
@@ -619,12 +627,12 @@ describe("useAction", () => {
 					<ChargeProbe />
 				</FluxProvider>,
 			);
-			core.simulateAction(handle, { action: "charge", value: true });
+			core.simulateAction({ action: "charge", handle, value: true });
 			updateAndFlush();
 
 			expect(queryByText("charge:false")).toBeDefined();
 
-			core.simulateAction(handle, { action: "charge", value: true });
+			core.simulateAction({ action: "charge", handle, value: true });
 			updateAndFlush(HOLD_THRESHOLD);
 
 			expect(queryByText("charge:true")).toBeDefined();
@@ -644,12 +652,12 @@ describe("useAction", () => {
 					<DashProbe />
 				</FluxProvider>,
 			);
-			core.simulateAction(handle, { action: "dash", value: true });
+			core.simulateAction({ action: "dash", handle, value: true });
 			updateAndFlush(TAP_THRESHOLD / 2);
 
 			expect(queryByText("dash:false")).toBeDefined();
 
-			core.simulateAction(handle, { action: "dash", value: false });
+			core.simulateAction({ action: "dash", handle, value: false });
 			updateAndFlush();
 
 			expect(queryByText("dash:true")).toBeDefined();
@@ -666,7 +674,7 @@ describe("useAction", () => {
 					<JumpProbe label="jump" />
 				</FluxProvider>,
 			);
-			core.simulateAction(handle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
 			updateAndFlush();
 
 			expect(queryByText("jump:true")).toBeDefined();
@@ -687,13 +695,13 @@ describe("useAction", () => {
 					<JumpProbe label="jump" />
 				</FluxProvider>,
 			);
-			core.simulateAction(handle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
 			updateAndFlush();
 
 			expect(queryByText("jump:true")).toBeDefined();
 
 			core.addContext(handle, "ui");
-			core.simulateAction(handle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
 			updateAndFlush();
 
 			expect(queryByText("jump:false")).toBeDefined();
@@ -722,7 +730,7 @@ describe("useAction", () => {
 					</FluxProvider>
 				</StrictMode>,
 			);
-			core.simulateAction(handle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
 			updateAndFlush();
 
 			expect(queryByText("jump:true")).toBeDefined();
@@ -763,7 +771,7 @@ describe("useAction", () => {
 
 			expect(unstable_clearYields()).toStrictEqual(["read:false"]);
 
-			core.simulateAction(handle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
 			updateAndFlush();
 
 			expect(within(container).queryByText("jump:true")).toBeDefined();

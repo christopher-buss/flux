@@ -13,7 +13,6 @@ export type {
 	FluxUseCapture,
 	FluxUseCaptureAction,
 	UseCaptureOptions,
-	UseHandleCaptureOptions,
 } from "./lib/hooks/use-capture";
 export type { FluxUseFluxCore } from "./lib/hooks/use-flux-core";
 export type { FluxUseFluxHandle } from "./lib/hooks/use-flux-handle";

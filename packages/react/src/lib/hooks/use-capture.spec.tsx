@@ -27,7 +27,7 @@ type JumpToken = CaptureToken<TestActions, "jump">;
 
 interface CaptureProbeProps {
 	readonly action?: "interact" | "jump";
-	readonly options?: UseCaptureOptions;
+	readonly options?: Pick<UseCaptureOptions<TestActions, "jump">, "debugLabel" | "enabled">;
 }
 
 interface CaptureReads {
@@ -83,11 +83,15 @@ function createCaptureHook() {
 		},
 		reads: reads.entries,
 		registerAs: (target: InputHandle) => {
-			core.registerAs(target, { contexts: ["gameplay"], parent: new Instance("Folder") });
+			core.registerAs({
+				contexts: ["gameplay"],
+				handle: target,
+				parent: new Instance("Folder"),
+			});
 		},
 		setInput: (input: Partial<Record<"interact" | "jump", boolean>>) => {
 			for (const [action, isDown] of pairs(input)) {
-				core.simulateAction(handle, { action, value: isDown });
+				core.simulateAction({ action, handle, value: isDown });
 			}
 
 			core.update(FRAME_TIME);
@@ -529,7 +533,7 @@ describe("useCapture", () => {
 			const explicitHandle = register("gameplay");
 
 			function Probe(): React.ReactNode {
-				useCapture(explicitHandle, { action: "jump", debugLabel: "partner" });
+				useCapture({ action: "jump", debugLabel: "partner", handle: explicitHandle });
 				return undefined;
 			}
 
@@ -538,33 +542,14 @@ describe("useCapture", () => {
 					<Probe />
 				</FluxProvider>,
 			);
-			core.simulateAction(handle, { action: "jump", value: true });
-			core.simulateAction(explicitHandle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
+			core.simulateAction({ action: "jump", handle: explicitHandle, value: true });
 			core.update(FRAME_TIME);
 			const explicitState = core.getState(explicitHandle);
 
 			expect(core.getState(handle).pressed("jump")).toBeTrue();
 			expect(explicitState.pressed("jump")).toBeFalse();
 			expect(explicitState.debugCaptures("jump")[0]).toHaveProperty("label", "partner");
-		});
-
-		it("should throw when a handle comes with no action", () => {
-			expect.assertions(1);
-
-			const { FluxProvider, handle, useCapture } = createCaptureHook();
-
-			function Probe(): React.ReactNode {
-				useCapture(fromAny<"jump", InputHandle>(handle));
-				return undefined;
-			}
-
-			expect(() => {
-				render(
-					<FluxProvider>
-						<Probe />
-					</FluxProvider>,
-				);
-			}).toThrow("useCapture requires an action");
 		});
 	});
 
@@ -753,7 +738,7 @@ describe("useCapture", () => {
 
 			registerAs(late);
 			flush();
-			core.simulateAction(late, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle: late, value: true });
 			core.update(FRAME_TIME);
 
 			expect(getToken().pressed()).toBeTrue();
@@ -988,10 +973,10 @@ describe("useCapture", () => {
 			const reads = makeLog<Record<string, boolean | number | Vector2 | Vector3>>();
 
 			function pushAxes(): void {
-				core.simulateAction(handle, { action: "throttle", value: 0.75 });
-				core.simulateAction(handle, { action: "move", value: new Vector2(1, 0) });
-				core.simulateAction(handle, { action: "fly", value: new Vector3(1, 0, 0) });
-				core.simulateAction(handle, { action: "look", value: new Vector2(4, 2) });
+				core.simulateAction({ action: "throttle", handle, value: 0.75 });
+				core.simulateAction({ action: "move", handle, value: new Vector2(1, 0) });
+				core.simulateAction({ action: "fly", handle, value: new Vector3(1, 0, 0) });
+				core.simulateAction({ action: "look", handle, value: new Vector2(4, 2) });
 				core.update(FRAME_TIME);
 			}
 
@@ -1097,12 +1082,12 @@ describe("useCapture", () => {
 
 			const { captureToken, core, handle } = createCaptureHook();
 			const token = captureToken("charge");
-			core.simulateAction(handle, { action: "charge", value: true });
+			core.simulateAction({ action: "charge", handle, value: true });
 			core.update(0.2);
 
 			expect(token.ongoing()).toBeTrue();
 
-			core.simulateAction(handle, { action: "charge", value: true });
+			core.simulateAction({ action: "charge", handle, value: true });
 			core.update(HOLD_THRESHOLD);
 
 			expect(token.previousDuration()).toBeCloseTo(0.2);
@@ -1113,12 +1098,12 @@ describe("useCapture", () => {
 
 			const { captureToken, core, handle } = createCaptureHook();
 			const token = captureToken("throttle");
-			core.simulateAction(handle, { action: "throttle", value: 0.75 });
+			core.simulateAction({ action: "throttle", handle, value: 0.75 });
 			core.update(FRAME_TIME);
 
 			expect(token.claim()).toBeTrue();
 
-			core.simulateAction(handle, { action: "throttle", value: 0 });
+			core.simulateAction({ action: "throttle", handle, value: 0 });
 			core.update(FRAME_TIME);
 
 			expect(token.axisBecameInactive()).toBeTrue();
@@ -1211,7 +1196,7 @@ describe("useCaptureAction", () => {
 		expect(counter.get()).toBe(1);
 
 		for (const _ of $range(1, 4)) {
-			core.simulateAction(handle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
 			updateAndFlush();
 		}
 
@@ -1219,7 +1204,7 @@ describe("useCaptureAction", () => {
 		expect(counter.get()).toBe(2);
 
 		unmount();
-		core.simulateAction(handle, { action: "jump", value: false });
+		core.simulateAction({ action: "jump", handle, value: false });
 		updateAndFlush();
 
 		expect(counter.get()).toBe(2);

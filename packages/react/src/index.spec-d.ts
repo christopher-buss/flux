@@ -15,7 +15,6 @@ import type {
 	FluxUseCaptureAction,
 	UseBindingsOptions,
 	UseCaptureOptions,
-	UseHandleCaptureOptions,
 } from "./index";
 import { FluxReact } from "./index";
 
@@ -42,15 +41,15 @@ describe("flux-react entry types", () => {
 		expectTypeOf(flux.useCapture).toEqualTypeOf<FluxUseCapture<Actions>>();
 		expectTypeOf(flux.useCaptureAction).toEqualTypeOf<FluxUseCaptureAction>();
 		expectTypeOf<Parameters<FluxUseCaptureAction>[0]>().toEqualTypeOf<CaptureTokenLike>();
-		expectTypeOf<UseCaptureOptions>().toHaveProperty("debugLabel");
+		expectTypeOf<UseCaptureOptions<Actions, "jump">>().toHaveProperty("debugLabel");
 	});
 
-	it("should take the action in an object after a handle", () => {
-		expectTypeOf<Parameters<typeof flux.useBindings>[1]>().toEqualTypeOf<
+	it("should take the action and the handle in one object", () => {
+		expectTypeOf<Parameters<typeof flux.useBindings>[0]>().toEqualTypeOf<
 			UseBindingsOptions<Actions>
 		>();
-		expectTypeOf<Parameters<typeof flux.useCapture>[1]>().toEqualTypeOf<
-			UseHandleCaptureOptions<Actions, "jump" | "move">
+		expectTypeOf<Parameters<typeof flux.useCapture>[0]>().toEqualTypeOf<
+			UseCaptureOptions<Actions, "jump" | "move">
 		>();
 	});
 

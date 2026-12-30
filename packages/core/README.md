@@ -190,15 +190,16 @@ A rebind replaces the bindings of an action for one handle, in every context
 that binds the action.
 
 ```ts
-core.rebind(handle, { action: "jump", bindings: [Enum.KeyCode.F, Enum.KeyCode.ButtonY] });
-core.rebindForPlatform(handle, {
+core.rebind({ action: "jump", bindings: [Enum.KeyCode.F, Enum.KeyCode.ButtonY], handle });
+core.rebindForPlatform({
 	action: "jump",
 	bindings: [Enum.KeyCode.ButtonX],
+	handle,
 	platform: "gamepad",
 });
-core.rebindForPlatform(handle, { action: "jump", bindings: [], platform: "keyboard" });
+core.rebindForPlatform({ action: "jump", bindings: [], handle, platform: "keyboard" });
 
-core.resetBindingsForPlatform(handle, { action: "jump", platform: "keyboard" });
+core.resetBindingsForPlatform({ action: "jump", handle, platform: "keyboard" });
 core.resetAllBindings(handle);
 ```
 
@@ -225,9 +226,9 @@ core.loadBindings(handle, saved);
 A settings screen reads the bindings that apply now:
 
 ```ts
-const query = { action: "jump", context: "gameplay", platform: "keyboard" } as const;
-const keys = core.getBindingsForPlatform(handle, query);
-const origin = core.getBindingOrigin(handle, query);
+const query = { action: "jump", context: "gameplay", handle, platform: "keyboard" } as const;
+const keys = core.getBindingsForPlatform(query);
+const origin = core.getBindingOrigin(query);
 ```
 
 The origin is `"default"`, `"override"` or `"undeclared"`. Use it when the list
@@ -244,7 +245,7 @@ player uses now, and show the bindings that belong to it.
 import { getInputPlatform, onInputPlatformChanged } from "@rbxts/flux";
 
 function showJumpKeys(): void {
-	print(core.getBindingsForPlatform(handle, { action: "jump", platform: getInputPlatform() }));
+	print(core.getBindingsForPlatform({ action: "jump", handle, platform: getInputPlatform() }));
 }
 
 showJumpKeys();

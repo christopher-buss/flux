@@ -44,13 +44,13 @@ describe("entity input", () => {
 		const { findJumping, flux, world } = createInputWorld();
 		const player = world.entity();
 		const idle = world.entity();
-		flux.register(player, { contexts: ["gameplay"], parent: new Instance("Folder") });
-		flux.register(idle, { contexts: ["gameplay"], parent: new Instance("Folder") });
+		flux.register({ contexts: ["gameplay"], handle: player, parent: new Instance("Folder") });
+		flux.register({ contexts: ["gameplay"], handle: idle, parent: new Instance("Folder") });
 
 		expect(findJumping()).toBeEmpty();
 
-		flux.simulateAction(player, { action: "jump", value: true });
-		flux.simulateAction(player, { action: "move", value: new Vector2(1, 0) });
+		flux.simulateAction({ action: "jump", handle: player, value: true });
+		flux.simulateAction({ action: "move", handle: player, value: new Vector2(1, 0) });
 		flux.update(FRAME_TIME);
 
 		expect(findJumping()).toStrictEqual([player]);
@@ -66,16 +66,16 @@ describe("entity input", () => {
 
 		const { flux, world } = createInputWorld();
 		const player = world.entity();
-		flux.register(player, { contexts: ["gameplay"], parent: new Instance("Folder") });
+		flux.register({ contexts: ["gameplay"], handle: player, parent: new Instance("Folder") });
 		flux.addContext(player, "menu");
-		flux.simulateAction(player, { action: "move", value: new Vector2(1, 0) });
+		flux.simulateAction({ action: "move", handle: player, value: new Vector2(1, 0) });
 		flux.update(FRAME_TIME);
 
 		expect(world.has(player, flux.contexts.menu)).toBeTrue();
 		expect(flux.getState(player).direction2d("move")).toBe(Vector2.zero);
 
 		flux.removeContext(player, "menu");
-		flux.simulateAction(player, { action: "move", value: new Vector2(1, 0) });
+		flux.simulateAction({ action: "move", handle: player, value: new Vector2(1, 0) });
 		flux.update(FRAME_TIME);
 
 		expect(world.has(player, flux.contexts.menu)).toBeFalse();
@@ -95,7 +95,7 @@ describe("entities that share a parent", () => {
 
 		const { first, flux, parent, second, world } = createPair();
 		for (const entity of [first, second]) {
-			flux.register(entity, { contexts: ["gameplay"], parent });
+			flux.register({ contexts: ["gameplay"], handle: entity, parent });
 			flux.addContext(entity, "menu");
 		}
 
@@ -111,16 +111,16 @@ describe("entities that share a parent", () => {
 		expect.assertions(4);
 
 		const { first, flux, parent, second, world } = createPair();
-		flux.subscribe(first, { contexts: ["gameplay"], parent });
+		flux.subscribe({ contexts: ["gameplay"], handle: first, parent });
 
 		expect(() => {
-			flux.subscribe(second, { contexts: ["gameplay"], parent });
+			flux.subscribe({ contexts: ["gameplay"], handle: second, parent });
 		}).toThrow(`handle ${first} already subscribes to`);
 		expect(world.has(first, flux.ActionState)).toBeTrue();
 		expect(world.has(second, flux.ActionState)).toBeFalse();
 
 		flux.unregister(first);
-		flux.subscribe(second, { contexts: ["gameplay"], parent });
+		flux.subscribe({ contexts: ["gameplay"], handle: second, parent });
 
 		expect(world.has(second, flux.ActionState)).toBeTrue();
 	});
@@ -129,10 +129,10 @@ describe("entities that share a parent", () => {
 		expect.assertions(2);
 
 		const { first, flux, parent, second, world } = createPair();
-		flux.subscribe(first, { contexts: ["gameplay"], parent });
+		flux.subscribe({ contexts: ["gameplay"], handle: first, parent });
 		world.delete(first);
-		flux.subscribe(second, { contexts: ["gameplay"], parent });
-		flux.simulateAction(second, { action: "jump", value: true });
+		flux.subscribe({ contexts: ["gameplay"], handle: second, parent });
+		flux.simulateAction({ action: "jump", handle: second, value: true });
 		flux.update(FRAME_TIME);
 
 		expect(flux.getState(second).pressed("jump")).toBeTrue();

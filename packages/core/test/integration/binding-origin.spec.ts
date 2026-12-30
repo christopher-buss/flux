@@ -42,16 +42,18 @@ describe("getBindingOrigin", () => {
 		const { core, handle } = register("gameplay");
 
 		expect(
-			core.getBindingOrigin(handle, {
+			core.getBindingOrigin({
 				action: "jump",
 				context: "gameplay",
+				handle,
 				platform: "keyboard",
 			}),
 		).toBe("default");
 		expect(
-			core.getBindingOrigin(handle, {
+			core.getBindingOrigin({
 				action: "aim",
 				context: "gameplay",
+				handle,
 				platform: "touch",
 			}),
 		).toBe("default");
@@ -61,23 +63,26 @@ describe("getBindingOrigin", () => {
 		expect.assertions(2);
 
 		const { core, handle } = register("gameplay");
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "jump",
 			bindings: [Enum.KeyCode.ButtonY],
+			handle,
 			platform: "gamepad",
 		});
 
 		expect(
-			core.getBindingOrigin(handle, {
+			core.getBindingOrigin({
 				action: "jump",
 				context: "gameplay",
+				handle,
 				platform: "gamepad",
 			}),
 		).toBe("override");
 		expect(
-			core.getBindingOrigin(handle, {
+			core.getBindingOrigin({
 				action: "jump",
 				context: "gameplay",
+				handle,
 				platform: "keyboard",
 			}),
 		).toBe("default");
@@ -87,12 +92,13 @@ describe("getBindingOrigin", () => {
 		expect.assertions(1);
 
 		const { core, handle } = register("gameplay");
-		core.rebindForPlatform(handle, { action: "jump", bindings: [], platform: "keyboard" });
+		core.rebindForPlatform({ action: "jump", bindings: [], handle, platform: "keyboard" });
 
 		expect(
-			core.getBindingOrigin(handle, {
+			core.getBindingOrigin({
 				action: "jump",
 				context: "gameplay",
+				handle,
 				platform: "keyboard",
 			}),
 		).toBe("override");
@@ -104,7 +110,7 @@ describe("getBindingOrigin", () => {
 		const { core, handle } = register("gameplay", "ui");
 
 		expect(
-			core.getBindingOrigin(handle, { action: "move", context: "ui", platform: "keyboard" }),
+			core.getBindingOrigin({ action: "move", context: "ui", handle, platform: "keyboard" }),
 		).toBe("undeclared");
 	});
 
@@ -112,14 +118,15 @@ describe("getBindingOrigin", () => {
 		expect.assertions(1);
 
 		const { core, handle } = register("gameplay", "ui");
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "move",
 			bindings: [Enum.KeyCode.Up],
+			handle,
 			platform: "keyboard",
 		});
 
 		expect(
-			core.getBindingOrigin(handle, { action: "move", context: "ui", platform: "keyboard" }),
+			core.getBindingOrigin({ action: "move", context: "ui", handle, platform: "keyboard" }),
 		).toBe("undeclared");
 	});
 
@@ -127,13 +134,14 @@ describe("getBindingOrigin", () => {
 		expect.assertions(1);
 
 		const { core, handle } = register("gameplay", "ui");
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "move",
 			bindings: [Enum.KeyCode.Up],
+			handle,
 			platform: "keyboard",
 		});
 
-		expect(core.getBindingOrigin(handle, { action: "move", platform: "keyboard" })).toBe(
+		expect(core.getBindingOrigin({ action: "move", handle, platform: "keyboard" })).toBe(
 			"override",
 		);
 	});
@@ -142,13 +150,14 @@ describe("getBindingOrigin", () => {
 		expect.assertions(1);
 
 		const { core, handle } = register("ui");
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "move",
 			bindings: [Enum.KeyCode.Up],
+			handle,
 			platform: "keyboard",
 		});
 
-		expect(core.getBindingOrigin(handle, { action: "move", platform: "keyboard" })).toBe(
+		expect(core.getBindingOrigin({ action: "move", handle, platform: "keyboard" })).toBe(
 			"override",
 		);
 	});
@@ -159,9 +168,10 @@ describe("getBindingOrigin", () => {
 		const { core, handle } = register("gameplay");
 
 		expect(
-			core.getBindingOrigin(handle, {
+			core.getBindingOrigin({
 				action: fromAny("removed"),
 				context: "gameplay",
+				handle,
 				platform: "keyboard",
 			}),
 		).toBe("undeclared");
@@ -171,12 +181,13 @@ describe("getBindingOrigin", () => {
 		expect.assertions(1);
 
 		const { core, handle } = register("gameplay");
-		core.rebind(handle, { action: "aim", bindings: [{ pointerIndex: 2 }] });
+		core.rebind({ action: "aim", bindings: [{ pointerIndex: 2 }], handle });
 
 		expect(
-			core.getBindingOrigin(handle, {
+			core.getBindingOrigin({
 				action: "aim",
 				context: "gameplay",
+				handle,
 				platform: "touch",
 			}),
 		).toBe("override");
@@ -186,17 +197,19 @@ describe("getBindingOrigin", () => {
 		expect.assertions(1);
 
 		const { core, handle } = register("gameplay");
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "jump",
 			bindings: [Enum.KeyCode.ButtonY],
+			handle,
 			platform: "gamepad",
 		});
-		core.resetBindingsForPlatform(handle, { action: "jump", platform: "gamepad" });
+		core.resetBindingsForPlatform({ action: "jump", handle, platform: "gamepad" });
 
 		expect(
-			core.getBindingOrigin(handle, {
+			core.getBindingOrigin({
 				action: "jump",
 				context: "gameplay",
+				handle,
 				platform: "gamepad",
 			}),
 		).toBe("default");
@@ -208,11 +221,11 @@ describe("getBindingOrigin", () => {
 		const { core, handle } = register("gameplay", "ui");
 		const { core: menuCore, handle: menuHandle } = register("ui");
 
-		expect(core.getBindingOrigin(handle, { action: "move", platform: "keyboard" })).toBe(
+		expect(core.getBindingOrigin({ action: "move", handle, platform: "keyboard" })).toBe(
 			"default",
 		);
 		expect(
-			menuCore.getBindingOrigin(menuHandle, { action: "move", platform: "keyboard" }),
+			menuCore.getBindingOrigin({ action: "move", handle: menuHandle, platform: "keyboard" }),
 		).toBe("undeclared");
 	});
 
@@ -222,9 +235,10 @@ describe("getBindingOrigin", () => {
 		const { core, handle } = register("gameplay");
 
 		expect(() => {
-			core.getBindingOrigin(handle, {
+			core.getBindingOrigin({
 				action: "jump",
 				context: fromAny("nonexistent"),
+				handle,
 				platform: "keyboard",
 			});
 		}).toThrow("unknown context");
@@ -238,9 +252,10 @@ describe("getBindingsForPlatform", () => {
 		const { core, handle } = register("gameplay");
 
 		expect(
-			core.getBindingsForPlatform(handle, {
+			core.getBindingsForPlatform({
 				action: "jump",
 				context: "gameplay",
+				handle,
 				platform: "keyboard",
 			}),
 		).toStrictEqual([Enum.KeyCode.Space]);
@@ -250,23 +265,26 @@ describe("getBindingsForPlatform", () => {
 		expect.assertions(2);
 
 		const { core, handle } = register("gameplay");
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "jump",
 			bindings: [Enum.KeyCode.ButtonY],
+			handle,
 			platform: "gamepad",
 		});
 
 		expect(
-			core.getBindingsForPlatform(handle, {
+			core.getBindingsForPlatform({
 				action: "jump",
 				context: "gameplay",
+				handle,
 				platform: "gamepad",
 			}),
 		).toStrictEqual([Enum.KeyCode.ButtonY]);
 		expect(
-			core.getBindingsForPlatform(handle, {
+			core.getBindingsForPlatform({
 				action: "jump",
 				context: "gameplay",
+				handle,
 				platform: "keyboard",
 			}),
 		).toStrictEqual([Enum.KeyCode.Space]);
@@ -276,16 +294,18 @@ describe("getBindingsForPlatform", () => {
 		expect.assertions(1);
 
 		const { core, handle } = register("gameplay");
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "jump",
 			bindings: [Enum.KeyCode.ButtonY],
+			handle,
 			platform: "keyboard",
 		});
 
 		expect(
-			core.getBindingsForPlatform(handle, {
+			core.getBindingsForPlatform({
 				action: "jump",
 				context: "gameplay",
+				handle,
 				platform: "keyboard",
 			}),
 		).toStrictEqual([Enum.KeyCode.ButtonY]);
@@ -295,12 +315,13 @@ describe("getBindingsForPlatform", () => {
 		expect.assertions(1);
 
 		const { core, handle } = register("gameplay");
-		core.rebindForPlatform(handle, { action: "jump", bindings: [], platform: "keyboard" });
+		core.rebindForPlatform({ action: "jump", bindings: [], handle, platform: "keyboard" });
 
 		expect(
-			core.getBindingsForPlatform(handle, {
+			core.getBindingsForPlatform({
 				action: "jump",
 				context: "gameplay",
+				handle,
 				platform: "keyboard",
 			}),
 		).toHaveLength(0);
@@ -312,7 +333,7 @@ describe("getBindingsForPlatform", () => {
 		const { core, handle } = register("gameplay", "ui");
 
 		expect(
-			core.getBindingsForPlatform(handle, { action: "jump", platform: "keyboard" }),
+			core.getBindingsForPlatform({ action: "jump", handle, platform: "keyboard" }),
 		).toStrictEqual([Enum.KeyCode.Space, Enum.KeyCode.Return]);
 	});
 
@@ -322,9 +343,10 @@ describe("getBindingsForPlatform", () => {
 		const { core, handle } = register("gameplay", "ui");
 
 		expect(
-			core.getBindingsForPlatform(handle, {
+			core.getBindingsForPlatform({
 				action: "move",
 				context: "ui",
+				handle,
 				platform: "keyboard",
 			}),
 		).toHaveLength(0);
@@ -336,9 +358,10 @@ describe("getBindingsForPlatform", () => {
 		const { core, handle } = register("gameplay");
 
 		expect(() => {
-			core.getBindingsForPlatform(handle, {
+			core.getBindingsForPlatform({
 				action: "jump",
 				context: fromAny("nonexistent"),
+				handle,
 				platform: "keyboard",
 			});
 		}).toThrow("unknown context");

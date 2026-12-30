@@ -36,25 +36,25 @@ export interface FluxSource<
 	/**
 	 * Returns the bindings of an action.
 	 *
-	 * @param handle - The handle of the consumer.
-	 * @param options - The action to read.
+	 * @param options - The handle of the consumer, and the action to read.
 	 * @returns The bindings of all platforms.
 	 */
 	getBindings(
-		handle: Handle,
-		options: Pick<GetBindingsOptions<Actions, Contexts>, "action">,
+		options: Pick<GetBindingsOptions<Actions, Contexts, Handle>, "action" | "handle">,
 	): ReadonlyArray<BindingLike>;
 
 	/**
 	 * Returns the bindings of an action on one platform.
 	 *
-	 * @param handle - The handle of the consumer.
-	 * @param options - The action and the platform to read.
+	 * @param options - The handle of the consumer, the action and the platform to
+	 *   read.
 	 * @returns The bindings of that platform.
 	 */
 	getBindingsForPlatform(
-		handle: Handle,
-		options: Pick<GetPlatformBindingsOptions<Actions, Contexts>, "action" | "platform">,
+		options: Pick<
+			GetPlatformBindingsOptions<Actions, Contexts, Handle>,
+			"action" | "handle" | "platform"
+		>,
 	): ReadonlyArray<BindingLike>;
 
 	/**

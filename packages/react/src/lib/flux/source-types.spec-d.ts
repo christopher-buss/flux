@@ -47,8 +47,12 @@ describe("FluxSourceHandle", () => {
 		expectTypeOf<EntityReact["useFluxHandle"]>().returns.toEqualTypeOf<Entity>();
 		expectTypeOf<Parameters<EntityReact["useAction"]>[0]>().toEqualTypeOf<Entity>();
 		expectTypeOf<Parameters<EntityReact["useActiveContext"]>[0]>().toEqualTypeOf<Entity>();
-		expectTypeOf<Parameters<EntityReact["useBindings"]>[0]>().toEqualTypeOf<Entity>();
-		expectTypeOf<Parameters<EntityReact["useCapture"]>[0]>().toEqualTypeOf<Entity>();
+		expectTypeOf<Parameters<EntityReact["useBindings"]>[0]["handle"]>().toEqualTypeOf<
+			Entity | undefined
+		>();
+		expectTypeOf<Parameters<EntityReact["useCapture"]>[0]["handle"]>().toEqualTypeOf<
+			Entity | undefined
+		>();
 		expectTypeOf<Parameters<EntityReact["useInputContext"]>[0]>().toEqualTypeOf<Entity>();
 	});
 });

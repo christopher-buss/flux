@@ -19,9 +19,10 @@ describe("bindings of the current platform", () => {
 		});
 		const core = new FluxCore({ actions: TEST_ACTIONS, contexts: TEST_CONTEXTS });
 		const handle = core.register({ contexts: ["gameplay"], parent: new Instance("Folder") });
-		core.rebindForPlatform(handle, {
+		core.rebindForPlatform({
 			action: "jump",
 			bindings: [Enum.KeyCode.ButtonA],
+			handle,
 			platform: "gamepad",
 		});
 		const { FluxProvider, useBindings, useInputPlatform } = new FluxReact<

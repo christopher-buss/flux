@@ -32,62 +32,86 @@ export interface ContextInfo<Actions extends ActionMap> {
 export type InputHandle = Tagged<number, "InputHandle">;
 
 /**
- * The action whose bindings to read.
+ * The consumer and the action whose bindings to read.
  * @template Actions - The action map type.
  * @template Contexts - Union of valid context name literals.
+ * @template Handle - The handle type; an entity for an ECS integration.
  */
-export interface GetBindingsOptions<Actions extends ActionMap, Contexts extends string> {
+export interface GetBindingsOptions<
+	Actions extends ActionMap,
+	Contexts extends string,
+	Handle extends number = InputHandle,
+> {
 	/** The action to query. */
 	readonly action: AllActions<Actions>;
 	/** The context to read. All active contexts when omitted. */
 	readonly context?: Contexts;
+	/** The input consumer to query. */
+	readonly handle: Handle;
 }
 
 /**
- * The action and the platform whose bindings to read.
+ * The consumer, the action and the platform whose bindings to read.
  * @template Actions - The action map type.
  * @template Contexts - Union of valid context name literals.
+ * @template Handle - The handle type; an entity for an ECS integration.
  */
 export interface GetPlatformBindingsOptions<
 	Actions extends ActionMap,
 	Contexts extends string,
-> extends GetBindingsOptions<Actions, Contexts> {
+	Handle extends number = InputHandle,
+> extends GetBindingsOptions<Actions, Contexts, Handle> {
 	/** The platform to read. */
 	readonly platform: InputPlatform;
 }
 
 /**
- * The new bindings of an action.
+ * The new bindings of an action of a consumer.
  * @template Actions - The action map type.
  * @template A - The action name.
+ * @template Handle - The handle type; an entity for an ECS integration.
  */
-export interface RebindOptions<Actions extends ActionMap, A extends AllActions<Actions>> {
+export interface RebindOptions<
+	Actions extends ActionMap,
+	A extends AllActions<Actions>,
+	Handle extends number = InputHandle,
+> {
 	/** The action to rebind. */
 	readonly action: A;
 	/** The new bindings, in the shape that the action's type accepts. */
 	readonly bindings: ReadonlyArray<BindingForAction<Actions[A]["type"]>>;
+	/** The input consumer to rebind. */
+	readonly handle: Handle;
 }
 
 /**
- * The new bindings of an action on one platform.
+ * The new bindings of an action of a consumer on one platform.
  * @template Actions - The action map type.
  * @template A - The action name.
+ * @template Handle - The handle type; an entity for an ECS integration.
  */
 export interface RebindPlatformOptions<
 	Actions extends ActionMap,
 	A extends AllActions<Actions>,
-> extends RebindOptions<Actions, A> {
+	Handle extends number = InputHandle,
+> extends RebindOptions<Actions, A, Handle> {
 	/** The platform whose bindings to replace. */
 	readonly platform: RebindPlatform;
 }
 
 /**
- * The action and the platform whose binding override to remove.
+ * The consumer, the action and the platform whose binding override to remove.
  * @template Actions - The action map type.
+ * @template Handle - The handle type; an entity for an ECS integration.
  */
-export interface ResetPlatformOptions<Actions extends ActionMap> {
+export interface ResetPlatformOptions<
+	Actions extends ActionMap,
+	Handle extends number = InputHandle,
+> {
 	/** The action to reset. */
 	readonly action: AllActions<Actions>;
+	/** The input consumer to reset. */
+	readonly handle: Handle;
 	/** The platform to reset. */
 	readonly platform: RebindPlatform;
 }
@@ -107,13 +131,33 @@ export interface RegisterOptions<Contexts extends string> {
 }
 
 /**
+ * What to register, or to subscribe, under a handle that you already have.
+ * @template Contexts - Union of valid context name literals.
+ * @template Handle - The handle type; an entity for an ECS integration.
+ */
+export interface RegisterAsOptions<
+	Contexts extends string,
+	Handle extends number = InputHandle,
+> extends RegisterOptions<Contexts> {
+	/** The handle to register under. */
+	readonly handle: Handle;
+}
+
+/**
  * The action value that {@link FluxCore.simulateAction} injects.
  * @template Actions - The action map type.
  * @template A - The action name.
+ * @template Handle - The handle type; an entity for an ECS integration.
  */
-export interface SimulateActionOptions<Actions extends ActionMap, A extends AllActions<Actions>> {
+export interface SimulateActionOptions<
+	Actions extends ActionMap,
+	A extends AllActions<Actions>,
+	Handle extends number = InputHandle,
+> {
 	/** The action to simulate. */
 	readonly action: A;
+	/** The input consumer to simulate on. */
+	readonly handle: Handle;
 	/** The value to inject, matching the action's type. */
 	readonly value: ActionValue<Actions, A>;
 }

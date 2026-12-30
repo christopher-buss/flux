@@ -115,8 +115,8 @@ function JumpLight(): React.ReactNode {
 - A selector that makes a new table renders the component again at each flush.
 - Give a handle first to read that handle:
   `useAction(vehicle, (state) => state.pressed("boost"))`. The context hooks
-  take a handle in the same way. The capture and binding hooks take an object
-  after it: `useCapture(vehicle, { action: "boost" })`.
+  take a handle in the same way. The capture and binding hooks take it in an
+  object: `useCapture({ action: "boost", handle: vehicle })`.
 
 ## Capture an action
 

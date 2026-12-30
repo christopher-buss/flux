@@ -24,7 +24,7 @@ function createJumpApp() {
 		handle: register(),
 		JumpProbe: createLabeledJumpProbe(useAction),
 		pressJump: (handle: InputHandle) => {
-			core.simulateAction(handle, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle, value: true });
 			core.update(FRAME_TIME);
 			flush();
 		},

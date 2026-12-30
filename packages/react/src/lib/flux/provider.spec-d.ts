@@ -41,11 +41,12 @@ describe("FluxProviderProps", () => {
 
 	it("should take a plain object that has only the methods of a source", () => {
 		interface PlainSource {
-			getBindings(handle: number, options: { action: "jump" }): ReadonlyArray<BindingLike>;
-			getBindingsForPlatform(
-				handle: number,
-				options: { action: "jump"; platform: InputPlatform },
-			): ReadonlyArray<BindingLike>;
+			getBindings(options: { action: "jump"; handle: number }): ReadonlyArray<BindingLike>;
+			getBindingsForPlatform(options: {
+				action: "jump";
+				handle: number;
+				platform: InputPlatform;
+			}): ReadonlyArray<BindingLike>;
 			getHandleStatus(handle: number): HandleStatus;
 			getInertContextInfo(context: "gameplay"): ContextInfo<Actions>;
 			getInertState(): ActionState<Actions>;

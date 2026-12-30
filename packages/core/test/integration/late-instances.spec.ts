@@ -106,7 +106,7 @@ describe("late instances", () => {
 		const core = new FluxCore({ actions, contexts });
 		const handle = core.register({ contexts: ["gameplay"], parent });
 		const ui = createChild("InputContext", "ui", parent.FindFirstChild("input")!);
-		core.rebind(handle, { action: "jump", bindings: [Enum.KeyCode.F] });
+		core.rebind({ action: "jump", bindings: [Enum.KeyCode.F], handle });
 		core.addContext(handle, "ui");
 		awaitDefer();
 

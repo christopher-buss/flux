@@ -13,7 +13,7 @@ function createEntityApp() {
 	const world = createWorld();
 	const core = new FluxJecs(world, { actions: TEST_ACTIONS, contexts: TEST_CONTEXTS });
 	const entity = world.entity();
-	core.register(entity, { contexts: ["gameplay"], parent: new Instance("Folder") });
+	core.register({ contexts: ["gameplay"], handle: entity, parent: new Instance("Folder") });
 	const flux = new FluxReact<
 		TestActions,
 		TestContexts,
@@ -25,7 +25,7 @@ function createEntityApp() {
 		entity,
 		flux,
 		pressJump: () => {
-			core.simulateAction(entity, { action: "jump", value: true });
+			core.simulateAction({ action: "jump", handle: entity, value: true });
 			core.update(FRAME_TIME);
 			flux.flush();
 		},
@@ -109,7 +109,7 @@ describe("a provider with a Jecs source", () => {
 
 		expect(queryByText(`${tostring(Enum.KeyCode.Space)}:true:0`)).toBeDefined();
 
-		core.rebind(entity, { action: "jump", bindings: [Enum.KeyCode.J] });
+		core.rebind({ action: "jump", bindings: [Enum.KeyCode.J], handle: entity });
 		flush();
 
 		expect(queryByText(`${tostring(Enum.KeyCode.J)}:true:0`)).toBeDefined();
@@ -157,7 +157,11 @@ describe("a provider with a Jecs source", () => {
 
 		world.delete(entity);
 		const successor = world.entity();
-		core.register(successor, { contexts: ["gameplay"], parent: new Instance("Folder") });
+		core.register({
+			contexts: ["gameplay"],
+			handle: successor,
+			parent: new Instance("Folder"),
+		});
 		rerender(
 			<FluxProvider core={core} handle={successor}>
 				<Probe />
@@ -166,8 +170,8 @@ describe("a provider with a Jecs source", () => {
 
 		expect(queryByText("false:false")).toBeDefined();
 
-		core.simulateAction(successor, { action: "jump", value: true });
-		core.simulateAction(successor, { action: "interact", value: true });
+		core.simulateAction({ action: "jump", handle: successor, value: true });
+		core.simulateAction({ action: "interact", handle: successor, value: true });
 		core.update(FRAME_TIME);
 		flush();
 
@@ -200,7 +204,7 @@ describe("a provider with a Jecs source", () => {
 
 		expect(queryByText("captured:false")).toBeDefined();
 
-		core.register(entity, { contexts: ["gameplay"], parent: new Instance("Folder") });
+		core.register({ contexts: ["gameplay"], handle: entity, parent: new Instance("Folder") });
 		act(flush);
 		pressJump();
 
@@ -214,14 +218,14 @@ describe("a provider with a Jecs source", () => {
 		const { core, entity, flux, pressJump, world } = createEntityApp();
 		const { FluxProvider, useAction, useBindings, useCapture, useCaptureAction } = flux;
 		const doomed = world.entity();
-		core.register(doomed, { contexts: ["gameplay"], parent: new Instance("Folder") });
+		core.register({ contexts: ["gameplay"], handle: doomed, parent: new Instance("Folder") });
 		const JumpProbe = createLabeledJumpProbe(useAction);
 
 		function DoomedProbe(): React.ReactNode {
 			const isJumping = useAction(doomed, (state) => state.pressed("jump"));
-			const token = useCapture(doomed, { action: "interact" });
+			const token = useCapture({ action: "interact", handle: doomed });
 			const isInteracting = useCaptureAction(token, (owned) => owned.pressed());
-			const bindingCount = useBindings(doomed, { action: "jump" }).size();
+			const bindingCount = useBindings({ action: "jump", handle: doomed }).size();
 			return <textlabel Text={`doomed:${isJumping}:${isInteracting}:${bindingCount}`} />;
 		}
 
@@ -231,8 +235,8 @@ describe("a provider with a Jecs source", () => {
 				<JumpProbe label="kept" />
 			</FluxProvider>,
 		);
-		core.simulateAction(doomed, { action: "jump", value: true });
-		core.simulateAction(doomed, { action: "interact", value: true });
+		core.simulateAction({ action: "jump", handle: doomed, value: true });
+		core.simulateAction({ action: "interact", handle: doomed, value: true });
 		core.update(FRAME_TIME);
 		flux.flush();
 

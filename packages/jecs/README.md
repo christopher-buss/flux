@@ -48,7 +48,7 @@ const world = createWorld();
 const flux = new FluxJecs(world, { actions, contexts });
 
 const player = world.entity();
-flux.register(player, { contexts: ["gameplay"], parent: Players.LocalPlayer });
+flux.register({ contexts: ["gameplay"], handle: player, parent: Players.LocalPlayer });
 
 RunService.PreSimulation.Connect((deltaTime) => {
 	flux.update(deltaTime);

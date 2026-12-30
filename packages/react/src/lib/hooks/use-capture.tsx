@@ -16,8 +16,21 @@ import type { FluxContextValue, FluxSource } from "../flux/source-types";
 import { useVersionedSnapshot } from "../store/snapshot";
 import { useSyncExternalStore } from "../store/use-sync-external-store";
 
-/** Options of the `useCapture` hook. A new object does not capture again. */
-export interface UseCaptureOptions {
+/**
+ * What `useCapture` captures. A new object does not capture again.
+ *
+ * @template Actions - The action map type.
+ * @template A - The action name.
+ * @template Handle - The handle type; `InputHandle` for `FluxCore`.
+ */
+export interface UseCaptureOptions<
+	Actions extends ActionMap,
+	A extends AllActions<Actions>,
+	Handle extends number = InputHandle,
+> {
+	/** The action to capture. */
+	readonly action: A;
+
 	/**
 	 * A name for the capture in `debugCaptures`. A changed name applies to the
 	 * next capture, and not to the one that the component holds.
@@ -32,20 +45,9 @@ export interface UseCaptureOptions {
 	 * `true` captures the action again.
 	 */
 	readonly enabled?: boolean;
-}
 
-/**
- * The action to capture when `useCapture` gets a handle, and its options.
- *
- * @template Actions - The action map type.
- * @template A - The action name.
- */
-export interface UseHandleCaptureOptions<
-	Actions extends ActionMap,
-	A extends AllActions<Actions>,
-> extends UseCaptureOptions {
-	/** The action to capture. */
-	readonly action: A;
+	/** The handle to capture on. The one of the provider when omitted. */
+	readonly handle?: Handle;
 }
 
 /**
@@ -67,8 +69,8 @@ export interface UseHandleCaptureOptions<
  * was never registered. Without it, the capture starts after the first
  * registration and the next `flush`.
  *
- * Give a handle, and then an object with the action and the options, to capture
- * on that handle and not on the one of the provider.
+ * Give one object with the action and a handle to capture on that handle and
+ * not on the one of the provider. The object can also have the other options.
  *
  * @template Actions - The action map type.
  * @template Handle - The handle type; `InputHandle` for `FluxCore`.
@@ -76,17 +78,16 @@ export interface UseHandleCaptureOptions<
  * ```tsx
  * const confirm = useCapture("confirm");
  * const interact = useCapture("interact", { enabled: isFocused });
- * const boost = useCapture(vehicle, { action: "boost", enabled: isFocused });
+ * const boost = useCapture({ action: "boost", enabled: isFocused, handle: vehicle });
  * ```
  */
 export interface FluxUseCapture<Actions extends ActionMap, Handle extends number = InputHandle> {
 	<A extends AllActions<Actions>>(
 		action: A,
-		options?: UseCaptureOptions,
+		options?: Pick<UseCaptureOptions<Actions, A>, "debugLabel" | "enabled">,
 	): CaptureToken<Actions, A>;
 	<A extends AllActions<Actions>>(
-		handle: Handle,
-		options: UseHandleCaptureOptions<Actions, A>,
+		options: UseCaptureOptions<Actions, A, Handle>,
 	): CaptureToken<Actions, A>;
 }
 
@@ -174,16 +175,17 @@ export function createUseCapture<
 	type Target = CaptureTarget<Actions, Contexts, Handle>;
 
 	function useCapture<A extends AllActions<Actions>>(
-		handleOrAction: A | Handle,
-		options: Partial<UseHandleCaptureOptions<Actions, A>> = {},
+		actionOrOptions: A | UseCaptureOptions<Actions, A, Handle>,
+		maybeOptions: Pick<UseCaptureOptions<Actions, A>, "debugLabel" | "enabled"> = {},
 	): CaptureToken<Actions, A> {
 		const { core, handle: defaultHandle, subscribe } = useFluxContext();
 
-		const isActionFirst = typeIs(handleOrAction, "string");
-		const handle = isActionFirst ? defaultHandle : handleOrAction;
-		const action = isActionFirst ? handleOrAction : options.action;
-		assert(action !== undefined, "useCapture requires an action");
-		const isEnabled = options.enabled ?? true;
+		const isActionFirst = typeIs(actionOrOptions, "string");
+		const action = isActionFirst ? actionOrOptions : actionOrOptions.action;
+		const options: Omit<UseCaptureOptions<Actions, A, Handle>, "action"> = isActionFirst
+			? maybeOptions
+			: actionOrOptions;
+		const { enabled: isEnabled = true, handle = defaultHandle } = options;
 
 		const readRegistration = useMemo(() => {
 			return () => (hasInput(core, handle) ? core.getState(handle) : undefined);

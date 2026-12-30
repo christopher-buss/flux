@@ -6,7 +6,7 @@ import type { BindingOrigin, BindingState, RebindPlatform } from "../bindings/bi
 import type { BindingForAction, BindingLike } from "../bindings/binding-types";
 import type { InputPlatform } from "../bindings/classify";
 import { defineContexts } from "../contexts/define";
-import type { InputHandle, RegisterOptions } from "./core-types";
+import type { InputHandle, RegisterAsOptions, RegisterOptions } from "./core-types";
 import type { FluxCoreOptions } from "./flux-core";
 import { FluxCore } from "./flux-core";
 import type { ActionState } from "./state/action-state-types";
@@ -121,10 +121,10 @@ describe("FluxCore", () => {
 
 		it("should take the same options with a handle of the caller", () => {
 			expectTypeOf<Parameters<Core["registerAs"]>>().toEqualTypeOf<
-				[handle: InputHandle, options: RegisterOptions<ContextName>]
+				[options: RegisterAsOptions<ContextName>]
 			>();
 			expectTypeOf<Parameters<Core["subscribeAs"]>>().toEqualTypeOf<
-				[handle: InputHandle, options: RegisterOptions<ContextName>]
+				[options: RegisterAsOptions<ContextName>]
 			>();
 		});
 
@@ -214,24 +214,36 @@ describe("FluxCore", () => {
 	describe("simulateAction", () => {
 		it("should accept valid action names and matching values", () => {
 			expectTypeOf<Parameters<typeof core.simulateAction<"jump">>>().toEqualTypeOf<
-				[handle: InputHandle, options: { readonly action: "jump"; readonly value: boolean }]
+				[
+					options: {
+						readonly action: "jump";
+						readonly handle: InputHandle;
+						readonly value: boolean;
+					},
+				]
 			>();
 			expectTypeOf<Parameters<typeof core.simulateAction<"move">>>().toEqualTypeOf<
-				[handle: InputHandle, options: { readonly action: "move"; readonly value: Vector2 }]
+				[
+					options: {
+						readonly action: "move";
+						readonly handle: InputHandle;
+						readonly value: Vector2;
+					},
+				]
 			>();
 		});
 
 		it("should reject a value of another action type", () => {
-			expectTypeOf<{ action: "jump"; value: Vector2 }>().not.toExtend<
-				Parameters<typeof core.simulateAction<"jump">>[1]
+			expectTypeOf<{ action: "jump"; handle: InputHandle; value: Vector2 }>().not.toExtend<
+				Parameters<typeof core.simulateAction<"jump">>[0]
 			>();
-			expectTypeOf<{ action: "move"; value: boolean }>().not.toExtend<
-				Parameters<typeof core.simulateAction<"move">>[1]
+			expectTypeOf<{ action: "move"; handle: InputHandle; value: boolean }>().not.toExtend<
+				Parameters<typeof core.simulateAction<"move">>[0]
 			>();
 		});
 
 		it("should reject invalid action on simulateAction", () => {
-			expectTypeOf<Parameters<Core["simulateAction"]>[1]["action"]>().toEqualTypeOf<
+			expectTypeOf<Parameters<Core["simulateAction"]>[0]["action"]>().toEqualTypeOf<
 				"jump" | "move"
 			>();
 		});
@@ -240,10 +252,11 @@ describe("FluxCore", () => {
 	describe("binding reads", () => {
 		it("should constrain getBindings to known actions and contexts", () => {
 			expectTypeOf<Core["getBindings"]>().toEqualTypeOf<
-				(
-					handle: InputHandle,
-					options: { readonly action: ActionName; readonly context?: ContextName },
-				) => ReadonlyArray<BindingLike>
+				(options: {
+					readonly action: ActionName;
+					readonly context?: ContextName;
+					readonly handle: InputHandle;
+				}) => ReadonlyArray<BindingLike>
 			>();
 		});
 
@@ -260,14 +273,15 @@ describe("FluxCore", () => {
 			interface PlatformRead {
 				readonly action: ActionName;
 				readonly context?: ContextName;
+				readonly handle: InputHandle;
 				readonly platform: InputPlatform;
 			}
 
 			expectTypeOf<Core["getBindingOrigin"]>().toEqualTypeOf<
-				(handle: InputHandle, options: PlatformRead) => BindingOrigin
+				(options: PlatformRead) => BindingOrigin
 			>();
 			expectTypeOf<Core["getBindingsForPlatform"]>().toEqualTypeOf<
-				(handle: InputHandle, options: PlatformRead) => ReadonlyArray<BindingLike>
+				(options: PlatformRead) => ReadonlyArray<BindingLike>
 			>();
 		});
 	});
@@ -276,35 +290,45 @@ describe("FluxCore", () => {
 		it("should constrain rebind to a known action and its binding shape", () => {
 			expectTypeOf<Parameters<typeof core.rebind<"jump">>>().toEqualTypeOf<
 				[
-					handle: InputHandle,
 					options: {
 						readonly action: "jump";
 						readonly bindings: ReadonlyArray<BindingForAction<"Bool">>;
+						readonly handle: InputHandle;
 					},
 				]
 			>();
-			expectTypeOf<Parameters<typeof core.rebind<"move">>[1]["bindings"]>().toEqualTypeOf<
+			expectTypeOf<Parameters<typeof core.rebind<"move">>[0]["bindings"]>().toEqualTypeOf<
 				ReadonlyArray<BindingForAction<"Direction2D">>
 			>();
-			expectTypeOf<Parameters<Core["rebind"]>[1]["action"]>().toEqualTypeOf<ActionName>();
+			expectTypeOf<Parameters<Core["rebind"]>[0]["action"]>().toEqualTypeOf<ActionName>();
 		});
 
 		it("should reject the bindings of another action type", () => {
 			type JumpKeys = ReadonlyArray<Enum.KeyCode>;
 			type MoveKeys = ReadonlyArray<{ down: Enum.KeyCode; up: Enum.KeyCode }>;
-			type Jump = Parameters<typeof core.rebind<"jump">>[1];
-			type JumpGamepad = Parameters<typeof core.rebindForPlatform<"jump">>[1];
+			type Jump = Parameters<typeof core.rebind<"jump">>[0];
+			type JumpGamepad = Parameters<typeof core.rebindForPlatform<"jump">>[0];
 
-			expectTypeOf<{ action: "jump"; bindings: JumpKeys }>().toExtend<Jump>();
-			expectTypeOf<{ action: "jump"; bindings: MoveKeys }>().not.toExtend<Jump>();
 			expectTypeOf<{
 				action: "jump";
 				bindings: JumpKeys;
+				handle: InputHandle;
+			}>().toExtend<Jump>();
+			expectTypeOf<{
+				action: "jump";
+				bindings: MoveKeys;
+				handle: InputHandle;
+			}>().not.toExtend<Jump>();
+			expectTypeOf<{
+				action: "jump";
+				bindings: JumpKeys;
+				handle: InputHandle;
 				platform: "gamepad";
 			}>().toExtend<JumpGamepad>();
 			expectTypeOf<{
 				action: "jump";
 				bindings: MoveKeys;
+				handle: InputHandle;
 				platform: "gamepad";
 			}>().not.toExtend<JumpGamepad>();
 		});
@@ -312,16 +336,16 @@ describe("FluxCore", () => {
 		it("should constrain rebindForPlatform to a known action and a writable platform", () => {
 			expectTypeOf<Parameters<typeof core.rebindForPlatform<"jump">>>().toEqualTypeOf<
 				[
-					handle: InputHandle,
 					options: {
 						readonly action: "jump";
 						readonly bindings: ReadonlyArray<BindingForAction<"Bool">>;
+						readonly handle: InputHandle;
 						readonly platform: RebindPlatform;
 					},
 				]
 			>();
 			expectTypeOf<
-				Parameters<Core["rebindForPlatform"]>[1]["action"]
+				Parameters<Core["rebindForPlatform"]>[0]["action"]
 			>().toEqualTypeOf<ActionName>();
 		});
 
@@ -344,10 +368,11 @@ describe("FluxCore", () => {
 				(handle: InputHandle, action: ActionName) => void
 			>();
 			expectTypeOf<Core["resetBindingsForPlatform"]>().toEqualTypeOf<
-				(
-					handle: InputHandle,
-					options: { readonly action: ActionName; readonly platform: RebindPlatform },
-				) => void
+				(options: {
+					readonly action: ActionName;
+					readonly handle: InputHandle;
+					readonly platform: RebindPlatform;
+				}) => void
 			>();
 			expectTypeOf<Core["resetAllBindings"]>().toEqualTypeOf<(handle: InputHandle) => void>();
 			expectTypeOf<Core["resetAllBindingsForPlatform"]>().toEqualTypeOf<
