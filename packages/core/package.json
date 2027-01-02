@@ -1,0 +1,80 @@
+{
+	"name": "@rbxts/flux",
+	"version": "0.1.0",
+	"description": "Define typed input actions and contexts for the Roblox Input Action System.",
+	"keywords": [
+		"input",
+		"input-action-system",
+		"rbxts",
+		"roblox",
+		"roblox-ts"
+	],
+	"homepage": "https://github.com/christopher-buss/flux#readme",
+	"bugs": {
+		"url": "https://github.com/christopher-buss/flux/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/christopher-buss/flux.git",
+		"directory": "packages/core"
+	},
+	"license": "MIT",
+	"author": "Christopher Buss <christopher.buss@pm.me> (https://github.com/christopher-buss)",
+	"type": "module",
+	"imports": {
+		"#src/*": [
+			"./src/*.ts",
+			"./src/*.tsx"
+		],
+		"#test/*": [
+			"./test/*.ts",
+			"./test/*.tsx"
+		]
+	},
+	"exports": {
+		".": {
+			"source": "./src/index.ts",
+			"types": "./out/index.d.ts",
+			"default": "./out/init.luau"
+		},
+		"./package.json": "./package.json"
+	},
+	"main": "out/init.luau",
+	"types": "out/index.d.ts",
+	"files": [
+		"default.project.json",
+		"dist/index.d.ts",
+		"dist/init.luau"
+	],
+	"scripts": {
+		"build": "sloptor build -p tsconfig.lib.json",
+		"test": "sloptor build -p tsconfig.spec.json && jest-roblox",
+		"typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.spec.json --noEmit && tsc -p tsconfig.spec-d.json --noEmit"
+	},
+	"dependencies": {
+		"type-fest": "5.7.0"
+	},
+	"devDependencies": {
+		"@flux/std": "workspace:*",
+		"@flux/test-utils": "workspace:*",
+		"@isentinel/jest-roblox": "0.5.2",
+		"@rbxts/compiler-types": "npm:@rbxts/sloptor-types@3.1.0",
+		"@rbxts/jest": "3.21.0-ts.1",
+		"@rbxts/jest-extended": "1.1.0",
+		"@rbxts/jest-globals": "3.21.0-ts.1",
+		"@rbxts/services": "1.6.0",
+		"@rbxts/types": "latest"
+	},
+	"publishConfig": {
+		"access": "public",
+		"exports": {
+			".": {
+				"types": "./dist/index.d.ts",
+				"default": "./dist/init.luau"
+			},
+			"./package.json": "./package.json"
+		},
+		"main": "dist/init.luau",
+		"types": "dist/index.d.ts"
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"extends": "../../tsconfig.lib.json",
+	"compilerOptions": {
+		"rootDir": "src"
+	},
+	"rbxts": {
+		"type": "package"
+	},
+	"references": [
+		{
+			"path": "../std/tsconfig.lib.json"
+		},
+		{
+			"path": "../test-utils/tsconfig.lib.json"
+		}
+	]
+}

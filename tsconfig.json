@@ -1,0 +1,13 @@
+{
+	"extends": "./tsconfig.node.json",
+	"compilerOptions": {
+		"emitDeclarationOnly": true
+	},
+	"include": [
+		"eslint.config.ts",
+		"jest.shared.ts",
+		"oxlint.config.ts",
+		"scripts/**/*.ts",
+		"types/tools/*.d.ts"
+	]
+}

@@ -1,0 +1,13 @@
+node_modules/
+out/
+out-test/
+out-tsc/
+.rotor/
+*.tsbuildinfo
+*.rbxl
+*.rbxl.lock
+*.tgz
+.jest-roblox/
+.eslintcache
+.env
+.DS_Store

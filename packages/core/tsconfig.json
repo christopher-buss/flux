@@ -1,0 +1,26 @@
+{
+	"extends": "../../tsconfig.node.json",
+	"compilerOptions": {
+		"rootDir": "../..",
+		"emitDeclarationOnly": true,
+		"outDir": "./out-tsc/config"
+	},
+	"references": [
+		{
+			"path": "../std"
+		},
+		{
+			"path": "../test-utils"
+		},
+		{
+			"path": "./tsconfig.lib.json"
+		},
+		{
+			"path": "./tsconfig.spec.json"
+		},
+		{
+			"path": "./tsconfig.spec-d.json"
+		}
+	],
+	"include": ["jest.config.ts"]
+}

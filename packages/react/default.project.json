@@ -1,0 +1,9 @@
+{
+	"name": "flux-react",
+	"tree": {
+		"$className": "Folder",
+		"out": {
+			"$path": "out"
+		}
+	}
+}

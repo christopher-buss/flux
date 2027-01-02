@@ -1,0 +1,38 @@
+{
+	"name": "@flux/std",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Gives the JavaScript built-ins that roblox-ts does not give.",
+	"type": "module",
+	"imports": {
+		"#src/*": [
+			"./src/*.ts",
+			"./src/*.tsx"
+		],
+		"#test/*": [
+			"./test/*.ts",
+			"./test/*.tsx"
+		]
+	},
+	"exports": {
+		"./get-or-insert": {
+			"source": "./src/get-or-insert.ts",
+			"types": "./out/get-or-insert.d.ts",
+			"default": "./out/get-or-insert.luau"
+		},
+		"./object-is": {
+			"source": "./src/object-is.ts",
+			"types": "./out/object-is.d.ts",
+			"default": "./out/object-is.luau"
+		},
+		"./package.json": "./package.json"
+	},
+	"scripts": {
+		"build": "sloptor build -p tsconfig.lib.json",
+		"typecheck": "tsc -p tsconfig.lib.json --noEmit"
+	},
+	"devDependencies": {
+		"@rbxts/compiler-types": "npm:@rbxts/sloptor-types@3.1.0",
+		"@rbxts/types": "latest"
+	}
+}

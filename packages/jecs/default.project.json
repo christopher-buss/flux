@@ -1,0 +1,9 @@
+{
+	"name": "flux-jecs",
+	"tree": {
+		"$className": "Folder",
+		"out": {
+			"$path": "out"
+		}
+	}
+}

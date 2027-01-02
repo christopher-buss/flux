@@ -1,0 +1,68 @@
+packages:
+  - packages/*
+
+nodePackageMap:
+  mode: write-only
+
+overrides:
+  "@typescript-eslint/eslint-plugin": 8.79.0
+  "@typescript-eslint/parser": 8.79.0
+  "@typescript-eslint/scope-manager": 8.79.0
+  "@typescript-eslint/type-utils": 8.79.0
+  "@typescript-eslint/types": 8.79.0
+  "@typescript-eslint/typescript-estree": 8.79.0
+  "@typescript-eslint/utils": 8.79.0
+
+patchedDependencies:
+  "@rbxts-js/react-testing-library-lua@12.3.4-ts.3": >-
+    patches/@rbxts-js/react-testing-library-lua/react-testing-library-lua@12.3.4-ts.3.patch
+  "@rbxts/services@1.6.0": patches/@rbxts/services/services@1.6.0.patch
+  "@rbxts/sloptor-types@3.1.0": patches/@rbxts/sloptor-types/sloptor-types@3.1.0.patch
+
+packageExtensions:
+  "@rbxts/services":
+    peerDependencies:
+      "@rbxts/types": "*"
+  "@rbxts/sloptor-types":
+    peerDependencies:
+      "@rbxts/types": "*"
+
+minimumReleaseAgeExclude:
+  - "@isentinel/eslint-config"
+  - "@rbxts/jest@3.21.0-ts.1"
+  - "@rbxts/jest-extended@1.1.0"
+  - "@rbxts/jest-globals@3.21.0-ts.1"
+  - "@rbxts/jest-matcher-utils@3.21.0-ts.1"
+  - "@rbxts/pretty-format@3.21.0-ts.1"
+  - "@rbxts/sloptor-types@3.1.0"
+  - "@rbxts-js/*"
+  - "@tsrs/darwin-arm64@7.1.0"
+  - "@tsrs/darwin-x64@7.1.0"
+  - "@tsrs/linux-arm64-gnu@7.1.0"
+  - "@tsrs/linux-arm64-musl@7.1.0"
+  - "@tsrs/linux-x64-gnu@7.1.0"
+  - "@tsrs/linux-x64-musl@7.1.0"
+  - "@tsrs/win32-arm64@7.1.0"
+  - "@tsrs/win32-x64@7.1.0"
+  - "@typescript-eslint/eslint-plugin@8.79.0"
+  - "@typescript-eslint/parser@8.79.0"
+  - "@typescript-eslint/project-service@8.79.0"
+  - "@typescript-eslint/scope-manager@8.79.0"
+  - "@typescript-eslint/tsconfig-utils@8.79.0"
+  - "@typescript-eslint/type-utils@8.79.0"
+  - "@typescript-eslint/types@8.79.0"
+  - "@typescript-eslint/typescript-estree@8.79.0"
+  - "@typescript-eslint/utils@8.79.0"
+  - "@typescript-eslint/visitor-keys@8.79.0"
+  - arktype@3.0.2
+  - eslint-plugin-flawless
+  - eslint-plugin-roblox-ts@1.5.0
+  - tsrs@7.1.0
+  - "@isentinel/jest-roblox@0.5.2"
+
+publicHoistPattern:
+  - "@typescript/*"
+
+allowBuilds:
+  koffi: false
+  oxc-resolver: true

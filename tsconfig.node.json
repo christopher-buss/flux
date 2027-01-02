@@ -1,0 +1,34 @@
+{
+	"extends": "@isentinel/tsconfig/typescript",
+	"compilerOptions": {
+		"composite": true,
+		"target": "es2025",
+		"lib": ["es2025", "esnext"],
+		"libReplacement": true,
+		"customConditions": ["source"],
+		"paths": {
+			"$workspace/*": ["./*"]
+		},
+		"typeRoots": [
+			"./types",
+			"./node_modules/@types",
+			"${configDir}/node_modules/@types",
+			"${configDir}/../node_modules/@types",
+			"${configDir}/../../node_modules/@types"
+		],
+		"types": ["node", "tools"],
+		"declarationMap": true,
+		"noEmit": false,
+		"outDir": "${configDir}/out-tsc/",
+		"isolatedDeclarations": false,
+		"strictBuiltinIteratorReturn": true
+	},
+	"include": ["${configDir}/**/*/*.*", "*.config.ts", "**/*.config.ts", "*.shared.ts"],
+	"exclude": [
+		"${configDir}/node_modules",
+		"${configDir}/**/.*/",
+		"${configDir}/dist",
+		"${configDir}/out-tsc",
+		"${configDir}/coverage"
+	]
+}

@@ -1,0 +1,50 @@
+{
+	"name": "flux-react-test",
+	"globIgnorePaths": ["**/package.json", "**/tsconfig.json"],
+	"emitLegacyScripts": false,
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"$className": "ReplicatedStorage",
+			"rbxts_include": {
+				"$path": "out-test/include",
+				"node_modules": {
+					"$className": "Folder",
+					"@flux": {
+						"$className": "Folder",
+						"$path": "node_modules/@flux.project.json"
+					},
+					"@rbxts": {
+						"$className": "Folder",
+						"$path": "node_modules/@rbxts.project.json"
+					},
+					"@rbxts-js": {
+						"$className": "Folder",
+						"$path": "../../node_modules/@rbxts-js.project.json"
+					}
+				}
+			},
+			"src": {
+				"$path": "out-test/src"
+			}
+		},
+		"ServerScriptService": {
+			"$className": "ServerScriptService",
+			"$properties": {
+				"LoadStringEnabled": true
+			}
+		},
+		"TestService": {
+			"$className": "TestService",
+			"test": {
+				"$path": "out-test/test"
+			}
+		},
+		"Workspace": {
+			"$className": "Workspace",
+			"$properties": {
+				"SignalBehavior": "Deferred"
+			}
+		}
+	}
+}

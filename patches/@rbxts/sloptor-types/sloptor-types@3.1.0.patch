@@ -1,0 +1,13 @@
+diff --git a/types/callMacros.d.ts b/types/callMacros.d.ts
+index b9cc4b9b0ec7493730e0f5c0eddc1ca4c8085706..4453a5d62f5ab3114cb3b519781c42ff00ee60d6 100644
+--- a/types/callMacros.d.ts
++++ b/types/callMacros.d.ts
+@@ -2,7 +2,7 @@
+ /// <reference types="@rbxts/types"/>
+ 
+ /** Throws an error if the provided value is false or nil. */
+-declare function assert<T>(condition: T, message?: string): asserts condition;
++declare function assert<T>(condition: T, message: string): asserts condition;
+ 
+ /**
+  * Returns the type of the given object as a string. This function works similarly to Lua’s native type function, with

@@ -1,0 +1,14 @@
+{
+	"extends": "../../tsconfig.node.json",
+	"compilerOptions": {
+		"rootDir": "../..",
+		"emitDeclarationOnly": true,
+		"outDir": "./out-tsc/config"
+	},
+	"references": [
+		{
+			"path": "./tsconfig.lib.json"
+		}
+	],
+	"include": []
+}

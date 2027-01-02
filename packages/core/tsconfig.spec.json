@@ -1,0 +1,26 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"tsBuildInfoFile": "out-test/tsconfig.spec.tsbuildinfo",
+		"rootDir": null,
+		"rootDirs": ["src", "test"],
+		"types": ["compiler-types", "types", "roblox", "jest-extended"],
+		"outDir": "out-test",
+		"isolatedDeclarations": false
+	},
+	"rbxts": {
+		"includePath": "out-test/include",
+		"rojo": "test.project.json",
+		"type": "game"
+	},
+	"references": [
+		{
+			"path": "../std/tsconfig.lib.json"
+		},
+		{
+			"path": "../test-utils/tsconfig.lib.json"
+		}
+	],
+	"include": ["src/**/*.ts", "src/**/*.tsx", "test/**/*.ts", "test/**/*.tsx"],
+	"exclude": ["node_modules", "out", "out-test", "out-tsc", "**/.*/", "**/*.spec-d.ts"]
+}

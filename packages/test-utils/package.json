@@ -1,0 +1,61 @@
+{
+	"name": "@flux/test-utils",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Helpers for the Jest specs of Roblox packages.",
+	"type": "module",
+	"imports": {
+		"#src/*": [
+			"./src/*.ts",
+			"./src/*.tsx"
+		],
+		"#test/*": [
+			"./test/*.ts",
+			"./test/*.tsx"
+		]
+	},
+	"exports": {
+		".": {
+			"source": "./src/index.ts",
+			"types": "./out/index.d.ts",
+			"default": "./out/init.luau"
+		},
+		"./package.json": "./package.json",
+		"./react": {
+			"source": "./src/react.ts",
+			"types": "./out/react.d.ts",
+			"default": "./out/react.luau"
+		},
+		"./react-setup": {
+			"source": "./src/react-setup.ts",
+			"types": "./out/react-setup.d.ts",
+			"default": "./out/react-setup.luau"
+		},
+		"./type-testing": {
+			"source": "./src/type-testing.d.ts",
+			"types": "./out/type-testing.d.ts"
+		}
+	},
+	"main": "out/init.luau",
+	"types": "out/index.d.ts",
+	"scripts": {
+		"build": "sloptor build -p tsconfig.lib.json",
+		"typecheck": "tsc -p tsconfig.lib.json --noEmit"
+	},
+	"dependencies": {
+		"@rbxts/jest-globals": "3.21.0-ts.1",
+		"@rbxts/react-globals": "17.3.13-ts.1",
+		"expect-type": "1.4.0"
+	},
+	"devDependencies": {
+		"@isentinel/jest-roblox": "0.5.2",
+		"@rbxts-js/react-testing-library-lua": "12.3.4-ts.3",
+		"@rbxts-js/scheduler": "17.3.14-ts.2",
+		"@rbxts/compiler-types": "npm:@rbxts/sloptor-types@3.1.0",
+		"@rbxts/jest": "3.21.0-ts.1",
+		"@rbxts/jest-extended": "1.1.0",
+		"@rbxts/react": "17.3.13-ts.1",
+		"@rbxts/react-roblox": "17.3.13-ts.1",
+		"@rbxts/types": "latest"
+	}
+}
