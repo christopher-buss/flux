@@ -53,6 +53,7 @@
 		"typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.spec.json --noEmit && tsc -p tsconfig.spec-d.json --noEmit"
 	},
 	"devDependencies": {
+		"@flux/std": "workspace:*",
 		"@flux/test-utils": "workspace:*",
 		"@isentinel/jest-roblox": "0.5.2",
 		"@rbxts/compiler-types": "npm:@rbxts/sloptor-types@3.1.0",

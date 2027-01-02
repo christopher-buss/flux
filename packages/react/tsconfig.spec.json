@@ -15,6 +15,9 @@
 	},
 	"references": [
 		{
+			"path": "../std/tsconfig.lib.json"
+		},
+		{
 			"path": "../jecs/tsconfig.lib.json"
 		}
 	],

@@ -1,3 +1,4 @@
+import { objectIs } from "@flux/std/object-is";
 import { useDebugValue, useEffect, useLayoutEffect, useReducer, useState } from "@rbxts/react";
 
 import { batchSync } from "./batch-sync";
@@ -23,7 +24,7 @@ export function useSyncExternalStoreShim<T>(subscribe: Subscribe, getSnapshot: (
 	const value = getSnapshot();
 	if (_G.__DEV__) {
 		assert(
-			isSame(value, getSnapshot()),
+			objectIs(value, getSnapshot()),
 			"the result of getSnapshot must be cached, or the component re-renders forever",
 		);
 	}
@@ -93,12 +94,7 @@ function nextTick(count: number): number {
 	return count + 1;
 }
 
-function isSame<T>(left: T, right: T): boolean {
-	// oxlint-disable-next-line eslint/no-self-compare -- `math.isnan` does not take a vector with NaN.
-	return left === right || (left !== left && right !== right);
-}
-
 function hasSnapshotChanged<T>(instance: StoreInstance<T>): boolean {
-	const [didRead, isUnchanged] = pcall(() => isSame(instance.value, instance.getSnapshot()));
+	const [didRead, isUnchanged] = pcall(() => objectIs(instance.value, instance.getSnapshot()));
 	return !didRead || !isUnchanged;
 }

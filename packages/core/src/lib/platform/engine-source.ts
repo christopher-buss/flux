@@ -1,14 +1,13 @@
+import type * as Services from "@rbxts/services";
+
 import type { InputPlatform } from "../bindings/classify";
 import type { InputPlatformSource } from "./input-platform-signal";
 
-interface EngineInputServices {
-	readonly runService: RunService;
-	readonly userInputService: UserInputService;
-}
+type EngineInputServices = Pick<typeof Services, "RunService" | "UserInputService">;
 
 export function createEngineInputSource({
-	runService,
-	userInputService,
+	RunService: runService,
+	UserInputService: userInputService,
 }: EngineInputServices): InputPlatformSource {
 	return {
 		find: () => {

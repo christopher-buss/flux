@@ -302,6 +302,19 @@ describe("useSyncExternalStoreShim", () => {
 		expect(counter.get()).toBe(before + 2);
 	});
 
+	it("should render again when the snapshot changes from 0 to -0", () => {
+		expect.assertions(1);
+
+		const store = createExternalStore(0);
+		const counter = makeRenderCounter();
+
+		render(<RenderTick counter={counter} store={store} />);
+		const before = counter.get();
+		store.setState(-0);
+
+		expect(counter.get()).toBe(before + 1);
+	});
+
 	it("should read the snapshot once per render outside dev", () => {
 		expect.assertions(1);
 

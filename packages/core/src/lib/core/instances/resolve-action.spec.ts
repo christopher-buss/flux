@@ -1,3 +1,4 @@
+import { getOrInsertComputed } from "@flux/std/get-or-insert";
 import { describe, expect, it } from "@rbxts/jest-globals";
 
 import { resolveActionInstance } from "./resolve-action";
@@ -13,13 +14,7 @@ function makeAction(name: string): InputAction {
 function makeInstances(entries: ReadonlyArray<[string, string, InputAction]>): ActionsByContext {
 	const byContext = new Map<string, Map<string, InputAction>>();
 	for (const [contextName, actionName, inputAction] of entries) {
-		let actions = byContext.get(contextName);
-		if (actions === undefined) {
-			actions = new Map<string, InputAction>();
-			byContext.set(contextName, actions);
-		}
-
-		actions.set(actionName, inputAction);
+		getOrInsertComputed(byContext, contextName, () => new Map()).set(actionName, inputAction);
 	}
 
 	return byContext;

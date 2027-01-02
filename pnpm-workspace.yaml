@@ -16,9 +16,13 @@ overrides:
 patchedDependencies:
   "@rbxts-js/react-testing-library-lua@12.3.4-ts.3": >-
     patches/@rbxts-js/react-testing-library-lua/react-testing-library-lua@12.3.4-ts.3.patch
+  "@rbxts/services@1.6.0": patches/@rbxts/services/services@1.6.0.patch
   "@rbxts/sloptor-types@3.1.0": patches/@rbxts/sloptor-types/sloptor-types@3.1.0.patch
 
 packageExtensions:
+  "@rbxts/services":
+    peerDependencies:
+      "@rbxts/types": "*"
   "@rbxts/sloptor-types":
     peerDependencies:
       "@rbxts/types": "*"

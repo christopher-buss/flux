@@ -1,14 +1,11 @@
+import * as Services from "@rbxts/services";
+
 import type { InputPlatform } from "../bindings/classify";
 import { createEngineInputSource } from "./engine-source";
 import type { InputPlatformListener } from "./input-platform-signal";
 import { createInputPlatformSignal } from "./input-platform-signal";
 
-const shared = createInputPlatformSignal(
-	createEngineInputSource({
-		runService: game.GetService("RunService"),
-		userInputService: game.GetService("UserInputService"),
-	}),
-);
+const shared = createInputPlatformSignal(createEngineInputSource(Services));
 
 /**
  * Reports the input platform the player is currently using.

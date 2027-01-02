@@ -3,35 +3,48 @@ import { afterEach, beforeEach } from "@rbxts/jest-globals";
 /** Cleanup that {@link afterThis} runs after the test, sync or async. */
 export type AfterThisCallback = (() => Promise<void>) | (() => void);
 
-let pendingCallbacks: Array<AfterThisCallback> | undefined;
+interface TestHooks {
+	readonly afterEach: (hook: () => Promise<void>) => void;
+	readonly beforeEach: (hook: () => void) => void;
+}
 
-beforeEach(() => {
-	pendingCallbacks = [];
-});
+export function createAfterThis(hooks: TestHooks): (callback: AfterThisCallback) => void {
+	let pendingCallbacks: Array<AfterThisCallback> | undefined;
 
-afterEach(async () => {
-	const callbacks = pendingCallbacks;
-	let firstError: unknown;
-	let callback = callbacks?.pop();
-	while (callback) {
-		try {
-			await callback();
-		} catch (err) {
-			firstError ??= err;
+	hooks.beforeEach(() => {
+		pendingCallbacks = [];
+	});
+
+	hooks.afterEach(async () => {
+		const callbacks = pendingCallbacks;
+		let firstError: unknown;
+		let callback = callbacks?.pop();
+		while (callback) {
+			try {
+				await callback();
+			} catch (err) {
+				firstError ??= err;
+			}
+
+			callback = callbacks?.pop();
 		}
 
-		callback = callbacks?.pop();
-	}
+		if (pendingCallbacks === callbacks) {
+			pendingCallbacks = undefined;
+		}
 
-	if (pendingCallbacks === callbacks) {
-		pendingCallbacks = undefined;
-	}
+		if (firstError !== undefined) {
+			error(firstError, 0);
+		}
+	});
 
-	if (firstError !== undefined) {
-		error(firstError, 0);
-	}
-});
+	return (callback) => {
+		assert(pendingCallbacks, "You can only use afterThis inside a test!");
+		pendingCallbacks.push(callback);
+	};
+}
 
+/* eslint-disable jest/no-hooks -- `afterThis` runs on the hooks of each spec that imports it. */
 /**
  * Queues a cleanup callback that runs after the current test.
  *
@@ -57,7 +70,12 @@ afterEach(async () => {
  * @param callback - The cleanup to run.
  * @throws When no test is running.
  */
-export function afterThis(callback: AfterThisCallback): void {
-	assert(pendingCallbacks, "You can only use afterThis inside a test!");
-	pendingCallbacks.push(callback);
-}
+export const afterThis: (callback: AfterThisCallback) => void = createAfterThis({
+	afterEach: (hook) => {
+		afterEach(hook);
+	},
+	beforeEach: (hook) => {
+		beforeEach(hook);
+	},
+});
+/* eslint-enable jest/no-hooks */

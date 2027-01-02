@@ -7,6 +7,9 @@
 	},
 	"references": [
 		{
+			"path": "../std"
+		},
+		{
 			"path": "../test-utils"
 		},
 		{

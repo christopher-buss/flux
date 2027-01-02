@@ -1,3 +1,5 @@
+import { getOrInsertComputed } from "@flux/std/get-or-insert";
+
 import type { ActionMap, AllActions } from "../actions/action-types";
 import type { BindingLike } from "./binding-types";
 import type { InputPlatform } from "./classify";
@@ -131,12 +133,7 @@ export class BindingOverrides<T extends ActionMap> {
 		{ action, platform }: OverrideTarget<T>,
 		bindings: ReadonlyArray<BindingLike>,
 	): void {
-		let platforms = this.byAction.get(action);
-		if (platforms === undefined) {
-			platforms = new Map<InputPlatform, ReadonlyArray<BindingLike>>();
-			this.byAction.set(action, platforms);
-		}
-
+		const platforms = getOrInsertComputed(this.byAction, action, () => new Map());
 		platforms.set(platform, table.freeze([...bindings]));
 	}
 }

@@ -10,6 +10,10 @@
 				"$path": "out-test/include",
 				"node_modules": {
 					"$className": "Folder",
+					"@flux": {
+						"$className": "Folder",
+						"$path": "../core/node_modules/@flux.project.json"
+					},
 					"@rbxts": {
 						"$className": "Folder",
 						"$path": "node_modules/@rbxts.project.json"

@@ -43,8 +43,8 @@ function createFakeServices({
 	return {
 		isWatched: () => handlers.has("PreferredInput"),
 		services: {
-			runService: fromAny<RunService, typeof fakeRunService>(fakeRunService),
-			userInputService: fromAny<UserInputService, typeof fakeUserInputService>(
+			RunService: fromAny<RunService, typeof fakeRunService>(fakeRunService),
+			UserInputService: fromAny<UserInputService, typeof fakeUserInputService>(
 				fakeUserInputService,
 			),
 		},

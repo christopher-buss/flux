@@ -40,6 +40,7 @@ export default isentinel(
 		test: {
 			jest: {
 				extended: true,
+				helpers: [`packages/*/test/${GLOB_SRC}`, `packages/test-utils/src/${GLOB_SRC}`],
 			},
 			vitest: false,
 		},
